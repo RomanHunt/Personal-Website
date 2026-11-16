@@ -10,7 +10,7 @@
     <SpaProxyServerUrl>https://localhost:4200</SpaProxyServerUrl>
     <UserSecretsId>71d2a68b-6981-4243-8a79-8a18fdef43cc</UserSecretsId>
   </PropertyGroup>
-
+	
   <ItemGroup>
     <Content Remove="tsconfig.app.json" />
     <Content Remove="tsconfig.spec.json" />

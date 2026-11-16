@@ -106,5 +106,35 @@ namespace RomanHuntWebsite.Server.Controllers.Api
         {
             return await _baseManager.SaveUserSettingsAsync(model);
         }
+
+        [HttpPost("[action]")]
+        public async Task<TabletopCharacterList> TabletopCharactersList(TabletopCharacterListQuery query)
+        {
+            return await _baseManager.GetTabletopCharactersList(query);
+        }
+
+        [HttpPost("[action]")]
+        public async Task<TabletopCharacterSave> SaveTabletopCharacterDetail(TabletopCharacterDetail detail)
+        {
+            return await _baseManager.SaveTabletopCharacterDetailAsync(detail);
+        }
+
+        [HttpGet("[action]/{characterId}")]
+        public async Task<TabletopCharacterView> TabletopCharacterView(int? characterId)
+        {
+            return await _baseManager.GetTabletopCharacterViewAsync(characterId);
+        }
+
+        [HttpGet("[action]")]
+        public async Task<TabletopSettingsView> TabletopSetings()
+        {
+            return await _baseManager.GetTabletopSetingsAsync();
+        }
+
+        [HttpPost("[action]")]
+        public async Task<TabletopSettingsSave> SaveTabletopSettings(TabletopSettingsDetail detail)
+        {
+            return await _baseManager.SaveTabletopSettingsAsync(detail);
+        }
     }
 }

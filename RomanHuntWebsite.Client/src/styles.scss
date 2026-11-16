@@ -638,6 +638,29 @@ html, body {
   }
   */
 
+.factions-scroll-container {
+  max-height: calc(100vh - 275px);
+  overflow-y: auto;
+  //overflow-x: hidden;
+  scrollbar-gutter: stable;
+}
+
+.powers-scroll-container {
+  scrollbar-gutter: stable;
+  max-height: calc(100vh - 280px);
+  height: calc(100vh - 280px);
+}
+
+.tabletop-settings-tab {
+  cursor: pointer;
+  color: $primary-text;
+}
+
+  .tabletop-settings-tab:hover {
+    //  font-weight: bold;
+    color: white;
+  }
+
 // --- Desktop & Mobile Display Toggling ---
 
 
@@ -710,3 +733,5 @@ html, body {
     max-height: 100dvh;
   }
 }
+
+//DO NOT ADD NEW CLASSES HERE; THIS LAST PART IS FOR RESIZING; ADD NEW CLASSES ABOVE THIS BLOCK 

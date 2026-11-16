@@ -1,5 +1,7 @@
 ﻿using HandlebarsDotNet.MemberAccessors.EnumerableAccessors;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using RomanHuntWebsite.Server.Data.Models;
+using System.ComponentModel.DataAnnotations;
 using TypeGen.Core.TypeAnnotations;
 
 namespace RomanHuntWebsite.Server.General
@@ -257,4 +259,306 @@ namespace RomanHuntWebsite.Server.General
         public bool Successful { get; set; }
         public string? ErrorMessage { get; set; }
     }
+
+    [ExportTsInterface]
+    public class TabletopCharactersList
+    {
+        public List<TabletopCharacterSummary> Characters { get; set; }
+        public TabletopCharactersList()
+        {
+            this.Characters = new List<TabletopCharacterSummary>();
+        }
+    }
+
+    [ExportTsInterface]
+    public class TabletopCharacterListQuery
+    {
+        public bool SortDescending { get; set; }
+        public int PageNumber { get; set; }
+        public string? SortBy { get; set; }
+        public string? NameFilter { get; set; }
+    }
+
+    [ExportTsInterface]
+    public class TabletopCharacterList
+    {
+        public List<TabletopCharacterSummary> Characters { get; set; }
+
+        public TabletopCharacterList()
+        {
+            this.Characters = new List<TabletopCharacterSummary>();
+        }
+    }
+
+    [ExportTsInterface]
+    public class TabletopCharacterSummary
+    {
+        public int Id { get; set; }
+        public string? Name { get; set; }
+        public string? PlayerName { get; set; }
+        public DateTime CreatedOn { get; set; }
+        public string? Species { get; set; }
+        public string? Gender { get; set; }
+        public string? Age { get; set; }
+        public int Level { get; set; }
+        public int Strength { get; set; }
+        public int Dexterity { get; set; }
+        public int Vitality { get; set; }
+        public int Logic { get; set; }
+        public int Wit { get; set; }
+        public int Willpower { get; set; }
+        public int Charisma { get; set; }
+        public int Resolution { get; set; }
+        public int Empathy { get; set; }
+
+    }
+
+    [ExportTsInterface]
+    public class TabletopCharacterView
+    {
+        public TabletopCharacterDetail? Detail { get; set; }
+        public List<TabletopFaction> Factions { get; set; }
+        public List<General.KeyValue> Users { get; set; }
+        public List<TabletopCharacterSpeciesCategory> Species { get; set; }
+        public List<TabletopPower> Powers { get; set; }
+
+        public TabletopCharacterView()
+        {
+            this.Factions = new List<TabletopFaction>();
+            this.Users = new List<General.KeyValue>();
+            this.Species = new List<TabletopCharacterSpeciesCategory>();
+            this.Powers = new List<TabletopPower>();
+        }
+    }
+
+    [ExportTsInterface]
+    public class TabletopCharacterSpeciesCategory
+    {
+        public string? CategoryName { get; set; }
+        public List<string> Species { get; set; }
+        public string? Description { get; set; }
+
+        public TabletopCharacterSpeciesCategory()
+        {
+            this.Species = new List<string>();
+        }
+    }
+
+    [ExportTsInterface]
+    public class TabletopCharacterDetail
+    {
+        public int? Id { get; set; }
+        public string? Name { get; set; }
+        public int? PlayerId { get; set; }
+        public string? Species { get; set; }
+        public bool IsMale { get; set; }
+        public string? Age { get; set; }
+        public int Level { get; set; }
+        public int Strength { get; set; }
+        public int Dexterity { get; set; }
+        public int Vitality { get; set; }
+        public int Logic { get; set; }
+        public int Wit { get; set; }
+        public int Willpower { get; set; }
+        public int Charisma { get; set; }
+        public int Resolution { get; set; }
+        public int Empathy { get; set; }
+        public int PhysicalPool { get; set; }
+        public int MentalPool { get; set; }
+        public int SocialPool { get; set; }
+        public List<string> Templates { get; set; }
+        public List<string> Archetypes { get; set; }
+        public List<string> PositivePhysicalTraits { get; set; }
+        public List<string> NegativePhysicalTraits { get; set; }
+        public List<string> PositiveMentalTraits { get; set; }
+        public List<string> NegativeMentalTraits { get; set; }
+        public List<string> PositiveSocialTraits { get; set; }
+        public List<string> NegativeSocialTraits { get; set; }
+        public List<int> PowerIds { get; set; }
+        public List<int> FactionIds { get; set; }
+        public int Inspiration { get; set; }
+        public List<TabletopCharacterItem> Items { get; set; }
+        public List<General.KeyValue> SpecialPools { get; set; }
+        public List<TabletopCharacterSkill> PhysicalSkills { get; set; }
+        public List<TabletopCharacterSkill> MentalSkills { get; set; }
+        public List<TabletopCharacterSkill> SocialSkills { get; set; }
+        public int PhysicalStressLethal { get; set; }
+        public int PhysicalStressNonlethal { get; set; }
+        public int MentalStressLethal { get; set; }
+        public int MentalStressNonlethal { get; set; }
+        public int SocialStressLethal { get; set; }
+        public int SocialStressNonlethal { get; set; }
+        public List<TabletopCharacterEffect> PhysicalEffects { get; set; }
+        public List<TabletopCharacterEffect> MentalEffects { get; set; }
+        public List<TabletopCharacterEffect> SocialEffects { get; set; }
+        public int PhysicalPointsPerLevel { get; set; }
+        public int SocialPointsPerLevel { get; set; }
+        public int MentalPointsPerLevel { get; set; }
+        public string? Notes { get; set; }
+        public int CurrentUserId { get; set; }
+
+        public TabletopCharacterDetail()
+        {
+            this.PhysicalEffects = new List<TabletopCharacterEffect>();
+            this.MentalEffects = new List<TabletopCharacterEffect>();
+            this.SocialEffects = new List<TabletopCharacterEffect>();
+            this.PhysicalSkills = new List<TabletopCharacterSkill>();
+            this.MentalSkills = new List<TabletopCharacterSkill>();
+            this.SocialSkills = new List<TabletopCharacterSkill>();
+            this.Items = new List<TabletopCharacterItem>();
+            this.SpecialPools = new List<KeyValue>();
+            this.Templates = new List<string>();
+            this.NegativeMentalTraits = new List<string>();
+            this.NegativePhysicalTraits = new List<string>();
+            this.NegativeSocialTraits = new List<string>();
+            this.PositiveMentalTraits = new List<string>();
+            this.PositiveSocialTraits = new List<string>();
+            this.PositivePhysicalTraits = new List<string>();
+            this.Archetypes = new List<string>();
+            this.PowerIds = new List<int>();
+            this.FactionIds = new List<int>();
+        }
+
+    }
+
+    public class TabletopCharacterSpecialPoolWrapper
+    {
+        public List<General.KeyValue> Pools { get; set; }
+
+        public TabletopCharacterSpecialPoolWrapper()
+        {
+            this.Pools = new List<General.KeyValue>();
+        }
+    }
+
+    [ExportTsInterface]
+    public class TabletopCharacterItem
+    {
+        public string? Name { get; set; }
+        public string? Notes { get; set; }
+        public int Quantity { get; set; }
+    }
+
+    public class TabletopCharacterItemWrapper
+    {
+        public List<TabletopCharacterItem> Items { get; set; }
+
+        public TabletopCharacterItemWrapper()
+        {
+            this.Items = new List<TabletopCharacterItem>();
+        }
+    }
+
+
+    [ExportTsInterface]
+    public class TabletopFaction
+    {
+
+        public int? Id { get; set; }
+        public string? Name { get; set; }
+        public string? Description { get; set; }
+        public int CharacterCount { get; set; }
+    }
+
+    /*
+    [ExportTsInterface]
+    public class TabletopCharacterFaction
+    {
+        public int FactionId { get; set; }
+        public string? FactionName { get; set; }       
+        public string? Notes { get; set; }
+    }
+    */
+    public class TabletopCharacterFactionWrapper
+    {
+        public List<TabletopCharacterFaction> Factions { get; set; }
+        public TabletopCharacterFactionWrapper()
+        {
+            this.Factions = new List<TabletopCharacterFaction>();
+        }
+    }
+
+    [ExportTsInterface]
+    public class TabletopCharacterSkill
+    {
+        public string? SkillName { get; set; }
+        public string? SkillParent { get; set; }
+        public int SkillLevelId { get; set; }
+    }
+
+    public class TabletopCharacterSkillWrapper
+    {
+        public List<TabletopCharacterSkill> Skills { get; set; }
+
+        public TabletopCharacterSkillWrapper()
+        {
+            this.Skills = new List<TabletopCharacterSkill>();
+        }
+    }
+
+    [ExportTsInterface]
+    public class TabletopCharacterEffect
+    {
+        public string? Name { get; set; }
+        public string? Description { get; set; }
+        public int Duration { get; set; }
+        public int DurationUnitId { get; set; }
+    }
+
+    public class TabletopCharacterEffectWrapper
+    {
+        public List<TabletopCharacterEffect> Effects { get; set; }
+
+        public TabletopCharacterEffectWrapper()
+        {
+            this.Effects = new List<TabletopCharacterEffect>();
+        }
+    }
+
+    [ExportTsInterface]
+    public class TabletopCharacterSave
+    {
+        public string? ErrorMessage { get; set; }
+        public int? CharacterId { get; set; }
+    }
+
+    [ExportTsInterface]
+    public class TabletopPower
+    {
+        public int? Id { get; set; }
+        public string? Name { get; set; }
+        public string? Description { get; set; }
+        public string? PassiveEffect { get; set; }
+        public string? ActiveEffect { get; set; }
+        public int TabletopCharacterCategoryId { get; set; }
+        public int TabletopCharacterPowerSourceId { get; set; }
+        public int CharacterCount { get; set; }
+    }
+
+    [ExportTsInterface]
+    public class TabletopSettingsView
+    {
+        public TabletopSettingsDetail? Detail { get; set; }
+    }
+
+    [ExportTsInterface]
+    public class TabletopSettingsDetail
+    {
+        public List<TabletopFaction> Factions { get; set; }
+        public List<TabletopPower> Powers { get; set; }
+        public int? UserId { get; set; }
+
+        public TabletopSettingsDetail()
+        {
+            this.Factions = new List<TabletopFaction>();
+            this.Powers = new List<TabletopPower>();
+        }
+    }
+
+    [ExportTsInterface]
+    public class TabletopSettingsSave
+    {
+        public string? ErrorMessage { get; set; }
+        public TabletopSettingsDetail? Detail { get; set; }
+    } 
 }

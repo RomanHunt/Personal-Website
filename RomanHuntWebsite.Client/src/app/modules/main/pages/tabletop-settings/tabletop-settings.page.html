@@ -1,0 +1,144 @@
+<div *ngIf="!loaded" class="justify-content-center align-items-center h-100 d-flex">
+  <div class="spinner"></div>
+</div>
+<div *ngIf="loaded" class="hero-section flex-grow-1" style="overflow-y: hidden">
+  <form [formGroup]="model" class="k-form vexpand-wrapper bottom-padding h-100 d-flex flex-column primary-text" (ngSubmit)="onSubmit()" #formRef="ngForm">
+    <div class="d-flex mt-3 mb-2 justify-content-center">
+      <div class="tabletop-settings-tab" (click)="setActiveTab(tabs.factions)">Factions</div>
+      <div class="mx-3">|</div>
+      <div class="tabletop-settings-tab" (click)="setActiveTab(tabs.powers)">Powers</div>
+    </div>
+    <div *ngIf="errorMessage" class="text-center m-3 fst-italic">
+      {{errorMessage}}
+    </div>
+    <div *ngIf="activeTab === tabs.factions" class="flex-grow-1">
+      <h3 class="text-white text-center">Factions</h3>
+      <div class="mt-2">
+        <button class="user-menu-button mx-3 px-2 py-1" type="submit" [disabled]="model.invalid || confirming || !activeUserId || !model.dirty">Save</button>
+        <button class="user-menu-button px-2 py-1" type="button" [disabled]="!activeUserId" (click)="createFaction()">New Faction</button>
+      </div>
+      <div class="mt-5">
+        <div formArrayName="factions">
+
+          <div *ngIf="factions.length === 0" class="text-center mt-3 fst-italic">
+            No factions have been created yet.
+          </div>
+
+          <div *ngIf="factions.length > 0" class="row mx-3">
+            <div class="col-lg-4 text-center fw-bold">
+              Faction Name
+            </div>
+            <div class="col-lg-7 text-center fw-bold">
+              Faction Description
+            </div>
+            <div class="col-lg-1 text-center fw-bold">
+              # Characters
+            </div>
+          </div>
+
+          <div class="factions-scroll-container"> 
+            <div *ngFor="let faction of ff; let i = index"
+                 [formGroupName]="i">
+              <div class="row mx-3 mt-2">
+                <div class="col-lg-4 d-flex align-items-center">
+                  <input class="user-input w-100" id="name"
+                         type="text"
+                         formControlName="name"
+                         [readonly]="!activeUserId"
+                         placeholder="Enter Name"
+                         required>
+                </div>
+                <div class="col-lg-7">
+                  <textarea class="user-input w-100" formControlName="description" rows="4" [readonly]="!activeUserId"
+                            placeholder="Enter Description" id="description"></textarea>
+                </div>
+                <div class="col-lg-1 text-center d-flex align-items-center">
+                  <span class="me-3">
+                    {{faction.value.characterCount}}
+                  </span>
+                  <button type="button" class="fa-solid fa-x close-x ms-auto" [disabled]="!activeUserId" title="Remove faction" (click)="removeFaction(faction.value, i)"
+                          aria-label="Close"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="activeTab === tabs.powers" class="flex-grow-1">
+      <h3 class="text-white text-center">Powers</h3>
+      <div class="mt-2">
+        <button class="user-menu-button mx-3 px-2 py-1" type="submit" [disabled]="model.invalid || confirming || !activeUserId || !model.dirty">Save</button>
+        <button class="user-menu-button px-2 py-1" type="button" [disabled]="!activeUserId" (click)="createPower()">New Power</button>
+      </div>
+      <div class="mt-5 overflow-auto">
+        <div formArrayName="powers">
+          <div *ngIf="powers.length === 0" class="text-center mt-3 fst-italic">
+            No powers have been created yet.
+          </div>
+          <div *ngIf="powers.length > 0" class="row mx-3 flex-nowrap">
+            <div class="col-lg-4 text-center fw-bold">
+              Power Name
+            </div>
+            <div class="col-lg-7 text-center fw-bold">
+              Power Description
+            </div>
+            <div class="col-lg-4 text-center fw-bold">
+              Active Effect
+            </div>
+            <div class="col-lg-4 text-center fw-bold">
+              Passive Effect
+            </div>
+
+
+            <div class="col-lg-1 text-center fw-bold">
+              # Characters
+            </div>
+          </div>
+
+          <div class="powers-scroll-container">
+            <div *ngFor="let power of fp; let i = index"
+                 [formGroupName]="i">
+              <div class="row mx-3 mt-2 flex-nowrap">
+                <div class="col-lg-4 d-flex align-items-center">
+                  <input class="user-input w-100" id="name"
+                         type="text"
+                         formControlName="name"
+                         [readonly]="!activeUserId"
+                         placeholder="Enter Name"
+                         required>
+                </div>
+                <div class="col-lg-7">
+                  <textarea class="user-input w-100" formControlName="description" rows="4" [readonly]="!activeUserId"
+                            placeholder="Enter Description" id="description"></textarea>
+                </div>
+
+                <div class="col-lg-4">
+                  <textarea class="user-input w-100" formControlName="activeEffect" rows="4" [readonly]="!activeUserId"
+                            placeholder="Enter Active Effect" id="activeEffect"></textarea>
+                </div>
+                <div class="col-lg-4">
+                  <textarea class="user-input w-100" formControlName="passiveEffect" rows="4" [readonly]="!activeUserId"
+                            placeholder="Enter Passive Effect" id="passiveEffect"></textarea>
+                </div>
+
+
+
+                <div class="col-lg-1 text-center d-flex align-items-center">
+                  <span class="me-3">
+                    {{power.value.characterCount}}
+                  </span>
+                  <button type="button" class="fa-solid fa-x close-x ms-auto" [disabled]="!activeUserId" title="Remove power" (click)="removePower(power.value, i)"
+                          aria-label="Close"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+
+</div>
+
+

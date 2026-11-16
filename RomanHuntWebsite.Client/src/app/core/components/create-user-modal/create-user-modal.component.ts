@@ -13,7 +13,7 @@ export class CreateUserModalComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef); 
   confirming = false;
   model!: UntypedFormGroup;
-  errorMsg?: string;
+  errorMsg: string | null = null;
   hidePassword = signal(true);
   accountCreated: boolean;
 
@@ -36,7 +36,7 @@ export class CreateUserModalComponent implements OnInit {
   }
 
   close() {
-    this.errorMsg = undefined;
+    this.errorMsg = null;
     this.dialog.nativeElement.close();
     this.model.reset(); // Optional: clears form fields when closing out
   }
@@ -63,7 +63,7 @@ export class CreateUserModalComponent implements OnInit {
     }
 
     this.confirming = true;
-    this.errorMsg = undefined;
+    this.errorMsg = null;
     const form: Models.NewUserSubmit = {
       email: this.f.email.value,
       password: this.f.password.value,

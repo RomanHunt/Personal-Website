@@ -1,6 +1,7 @@
 ﻿using Ganss.Xss;
 using HandlebarsDotNet;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using Resend;
 using RomanHuntWebsite.Server.Data;
 using RomanHuntWebsite.Server.General;
@@ -29,6 +30,11 @@ namespace RomanHuntWebsite.Server
         Task<SetAvatarReturn> UploadAvatarAsync(int userId, IFormFile file);
         Task<UserSettings> GetUserSettingsAsync(int userId);
         Task<UserSettingsSubmitResult> SaveUserSettingsAsync(UserSettingsSubmit model);
+        Task<TabletopCharacterList> GetTabletopCharactersList(TabletopCharacterListQuery query);
+        Task<TabletopCharacterSave> SaveTabletopCharacterDetailAsync(TabletopCharacterDetail detail);
+        Task<General.TabletopCharacterView> GetTabletopCharacterViewAsync(int? characterId);
+        Task<General.TabletopSettingsView> GetTabletopSetingsAsync();
+        Task<General.TabletopSettingsSave> SaveTabletopSettingsAsync(TabletopSettingsDetail detail);
     }
 
     public class BaseManager : IBaseManager
@@ -836,7 +842,1001 @@ namespace RomanHuntWebsite.Server
                 return result;
             }
         }
-    }
 
+        private List<TabletopCharacterSpeciesCategory> GetTabletopSpecies()
+        {
+            var result = new List<TabletopCharacterSpeciesCategory>();
+
+            var mundanus = new TabletopCharacterSpeciesCategory()
+            {
+               CategoryName = "Mundanus (Earth/Mobius)",
+               Description = "Sentient species and variants natively found on the Mundanus, including normal Mobians",
+               Species = new List<string>()
+               {
+                    "Human",
+                    "Human Vampire",
+                    "Garou (Werewolf)",
+                    "Mobian Kani (Dog)",
+                    "Mobian Kani (Husky)",
+                    "Mobian Kani (German Shepherd)",
+                    "Mobian Felidae (Cat)",
+                    "Mobian Felidae (Lion)",
+                    "Mobian Felidae (Tiger)",
+                    "Mobian Felidae (Leopard)",
+                    "Mobian Felidae (Snow Leopard)",
+                    "Mobian Renard (Fox)",
+                    "Mobian Renard (Arctic Fox)",
+                    "Mobian Lupine (Wolf)",
+                    "Mobian Cetani (Dolphin)",
+                    "Mobian Dolgani (Polar Bear)",
+                    "Mobian Scirusian (Squirrel)",
+                    "Mobian Procyean (Raccoon)",
+                    "Mobian Hedgehog",
+                    "Mobian Equestari (Horse)",
+                    "Mobian Deer",
+                    "Mobian Avian (Bird)",
+                    "Mobian Avian (Eagle)",
+                    "Mobian Avian (Falcon)",
+                    "Mobian Avian (Hummingbird)",
+                    "Mobian Crocodile",
+                    "Mobian Chameleon",
+                    "Mobian Nictus (Bat)",
+                    "Mobian Roden (Mouse)",
+                    "Mobian Roden (Rat)",
+                    "Mobian Weasel",
+                    "Mobian Coyote",
+                    "Mobian Lepursian (Rabbit)",
+                    "Mobian Walrus",
+                    "Mobian Rhinoceros",
+                    "Mobian Elephant",
+                    "Mobian Ursini (Bear)",
+                    "Mobian Skunk"
+               }
+            };
+
+            mundanus.Species = mundanus.Species.OrderByDescending(o => o).ToList();
+            result.Add(mundanus);
+
+            var chaos = new TabletopCharacterSpeciesCategory()
+            {
+                CategoryName = "Chaos",
+                Description = "Sentient species and variants found in Chaos, excluding normal Mobians",
+                Species = new List<string>()
+               {
+                    "Mobian Dragon",
+                    "Mobian Hellhound",
+                    "Mobian Unicorn",
+                    "Mobian Thestral",
+                    "Mobian Kobold",
+                    "Mobian Alicorn",
+                    "Mobian Velociraptor",
+                    "Mobian Dinosaur",
+                    "Mobian Griffon"
+               }
+            };
+
+            chaos.Species = chaos.Species.OrderByDescending(o => o).ToList();
+            result.Add(chaos);
+
+            var spirit = new TabletopCharacterSpeciesCategory()
+            {
+                CategoryName = "Spirit",
+                Description = "Sentient species and variants found in the Spirit Realms",
+                Species = new List<string>()
+               {
+                    "Ivitan",
+                    "Ivitan (Mobian Hybrid)",
+                    "Oni",
+                    "Yokai",
+               }
+            };
+
+            spirit.Species = spirit.Species.OrderByDescending(o => o).ToList();
+            result.Add(spirit);
+
+            var zoeh = new TabletopCharacterSpeciesCategory()
+            {
+                CategoryName = "Zo'eh",
+                Description = "Sentient species and variants found in the lands of Zo'eh. First Cycle characters only unless given GM permission.",
+                Species = new List<string>()
+               {
+                    "Human",
+                    "Human (Galshean)",
+                    "Elf",
+                    "Dwarf",
+                    "Alicorn",
+                    "Unicorn",
+                    "Pegasus",
+                    "Terran (Earth Pony)",
+                    "Aquastari",
+                    "Breezy",
+                    "Zebra",
+                    "Yak",
+                    "Griffon",
+                    "Dragon",
+                    "Siren",
+                    "Changeling (Pure)",
+                    "Changeling (Corrupted)",
+                    "Thestral",
+                    "Kirin",
+                    "Diamond Dog",
+                    "Buffalo"
+
+               }
+            };
+
+            zoeh.Species = zoeh.Species.OrderByDescending(o => o).ToList();
+            result.Add(zoeh);
+
+            return result;
+        }
+
+        public async Task<TabletopCharacterList> GetTabletopCharactersList(TabletopCharacterListQuery query)
+        {
+            int pageSize = 20;
+
+            var queryable = _dataContext.TabletopCharacters.AsNoTracking(); // Avoid change tracking overhead
+
+            // 1. Filtering
+            if (!string.IsNullOrWhiteSpace(query.NameFilter))
+            {
+                queryable = queryable.Where(p => p.Name.Contains(query.NameFilter));
+            }
+
+            // Add other filters here as desired
+
+
+            // 2. Sorting 
+
+            queryable = query.SortBy?.ToLower() switch
+            {
+                "name" => query.SortDescending ? queryable.OrderByDescending(p => p.Name) : queryable.OrderBy(p => p.Name),
+                "species" => query.SortDescending ? queryable.OrderByDescending(p => p.Species) : queryable.OrderBy(p => p.Species),
+                "playerId" => query.SortDescending ? queryable.OrderByDescending(p => p.PlayerId) : queryable.OrderBy(p => p.PlayerId),
+                _ => queryable.OrderBy(p => p.Id)
+            };
+
+            // 3. Total Count for Paging UI
+            var totalRecords = await queryable.CountAsync();
+
+            // 4. Pagination
+            var items = await queryable
+                .Skip((query.PageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .Select(o => new TabletopCharacterSummary()
+                {
+                    Dexterity = o.Dexterity,
+                    Age = o.Age,
+                    Charisma = o.Charisma,
+                    CreatedOn = o.DateCreated,
+                    Empathy = o.Empathy,
+                    Gender = o.IsMale ? "Male" : "Female",
+                    Id = o.Id,
+                    Level = o.Level,
+                    Logic = o.Logic,
+                    Name = o.Name,
+                    PlayerName = o.UserPlayer != null ? o.UserPlayer.Username : null,
+                    Resolution = o.Resolution,
+                    Species = o.Species,
+                    Strength = o.Strength,
+                    Vitality = o.Vitality,
+                    Willpower = o.Willpower,
+                    Wit = o.Wit                   
+                })
+                .ToListAsync();
+
+            return new TabletopCharacterList() 
+            {
+                Characters = items
+            };
+
+        }
+
+        public async Task<TabletopCharacterSave> SaveTabletopCharacterDetailAsync(TabletopCharacterDetail detail)
+        {
+            var result = new TabletopCharacterSave();
+
+            Data.Models.TabletopCharacter? entity = null;
+            var now = DateTime.UtcNow;
+            var save = false;
+
+            try
+            {
+                if (detail.Id != null)
+                {
+                    entity = await _dataContext.TabletopCharacters
+                        .Where(o => o.IsActive && o.Id == detail.Id)
+                        .FirstOrDefaultAsync();
+
+                    if (entity == null)
+                    {
+                        throw new ArgumentException("Character not found");
+                    }
+                }
+                else
+                {
+                    entity = new Data.Models.TabletopCharacter()
+                    {
+                        DateCreated = now,
+                        CreatedBy = detail.CurrentUserId,
+                        UpdatedBy = detail.CurrentUserId
+                    };
+
+                    _dataContext.TabletopCharacters.Add(entity);
+                }
+
+                if (detail.Name != entity.Name)
+                {
+                    entity.Name = detail.Name ?? string.Empty;
+                    if (save == false) { save = true; }
+                }
+                if (detail.Age != entity.Age)
+                {
+                    entity.Age = detail.Age ?? string.Empty;
+                    if (save == false) { save = true; }
+                }
+                var archetypesSer = JsonConvert.SerializeObject(detail.Archetypes);
+                if (archetypesSer != entity.Archetypes)
+                {
+                    entity.Archetypes = archetypesSer;
+                    if (save == false) { save = true; }
+                }
+                if (detail.Charisma != entity.Charisma)
+                {
+                    entity.Charisma = detail.Charisma;
+                    if (save == false) { save = true; }
+                }
+                if (detail.Dexterity != entity.Dexterity)
+                {
+                    entity.Dexterity = detail.Dexterity;
+                    if (save == false) { save = true; }
+                }
+                if (detail.Empathy != entity.Empathy)
+                {
+                    entity.Empathy = detail.Empathy;
+                    if (save == false) { save = true; }
+                }
+                if (detail.Inspiration != entity.Inspiration)
+                {
+                    entity.Inspiration = detail.Inspiration;
+                    if (save == false) { save = true; }
+                }
+                if (detail.IsMale != entity.IsMale)
+                {
+                    entity.IsMale = detail.IsMale;
+                    if (save == false) { save = true; }
+                }
+                var itemsSer = JsonConvert.SerializeObject(detail.Items);
+
+                if (itemsSer != entity.Items)
+                {
+                    entity.Items = itemsSer;
+                    if (save == false) { save = true; }
+                }
+                if (detail.Level != entity.Level)
+                {
+                    entity.Level = detail.Level;
+                    if (save == false) { save = true; }
+                }
+                if (detail.Logic != entity.Logic)
+                {
+                    entity.Logic = detail.Logic;
+                    if (save == false) { save = true; }
+                }
+                if (detail.Name != entity.Name)
+                {
+                    entity.Name = detail.Name ?? string.Empty;
+                    if (save == false) { save = true; }
+                }
+                var mentalEffectsSer = JsonConvert.SerializeObject(detail.MentalEffects);
+                if (mentalEffectsSer != entity.ActiveMentalEffects)
+                {
+                    entity.ActiveMentalEffects = mentalEffectsSer;
+                    if (save == false) { save = true; }
+                }
+                if (detail.MentalPointsPerLevel != entity.MentalPointsPerLevel)
+                {
+                    entity.MentalPointsPerLevel = detail.MentalPointsPerLevel;
+                    if (save == false) { save = true; }
+                }
+                if (detail.MentalPool != entity.MentalPool)
+                {
+                    entity.MentalPool = detail.MentalPool;
+                    if (save == false) { save = true; }
+                }
+                var mentalSkillsSer = JsonConvert.SerializeObject(detail.MentalSkills);
+                if (mentalSkillsSer != entity.MentalSkills)
+                {
+                    entity.MentalSkills = mentalSkillsSer;
+                    if (save == false) { save = true; }
+                }
+                if (detail.MentalStressLethal != entity.MentalStressLethal)
+                {
+                    entity.MentalStressLethal = detail.MentalStressLethal;
+                    if (save == false) { save = true; }
+                }
+                if (detail.MentalStressNonlethal != entity.MentalStressNonlethal)
+                {
+                    entity.MentalStressNonlethal = detail.MentalStressNonlethal;
+                    if (save == false) { save = true; }
+                }
+                var negativeMentalTraitsSer = JsonConvert.SerializeObject(detail.NegativeMentalTraits);
+                if (negativeMentalTraitsSer != entity.NegativeMentalTraits)
+                {
+                    entity.NegativeMentalTraits = negativeMentalTraitsSer;
+                    if (save == false) { save = true; }
+                }
+                var physicalEffectsSer = JsonConvert.SerializeObject(detail.PhysicalEffects);
+                if (physicalEffectsSer != entity.ActivePhysicalEffects)
+                {
+                    entity.ActivePhysicalEffects = physicalEffectsSer;
+                    if (save == false) { save = true; }
+                }
+                if (detail.PhysicalPointsPerLevel != entity.PhysicalPointsPerLevel)
+                {
+                    entity.PhysicalPointsPerLevel = detail.PhysicalPointsPerLevel;
+                    if (save == false) { save = true; }
+                }
+                if (detail.PhysicalPool != entity.PhysicalPool)
+                {
+                    entity.PhysicalPool = detail.PhysicalPool;
+                    if (save == false) { save = true; }
+                }
+                var physicalSkillsSer = JsonConvert.SerializeObject(detail.PhysicalSkills);
+                if (physicalSkillsSer != entity.PhysicalSkills)
+                {
+                    entity.PhysicalSkills = physicalSkillsSer;
+                    if (save == false) { save = true; }
+                }
+                if (detail.PhysicalStressLethal != entity.PhysicalStressLethal)
+                {
+                    entity.PhysicalStressLethal = detail.PhysicalStressLethal;
+                    if (save == false) { save = true; }
+                }
+                if (detail.PhysicalStressNonlethal != entity.PhysicalStressNonlethal)
+                {
+                    entity.PhysicalStressNonlethal = detail.PhysicalStressNonlethal;
+                    if (save == false) { save = true; }
+                }
+                var negativePhysicalTraitsSer = JsonConvert.SerializeObject(detail.NegativePhysicalTraits);
+                if (negativePhysicalTraitsSer != entity.NegativePhysicalTraits)
+                {
+                    entity.NegativePhysicalTraits = negativePhysicalTraitsSer;
+                    if (save == false) { save = true; }
+                }
+                var socialEffectsSer = JsonConvert.SerializeObject(detail.SocialEffects);
+                if (socialEffectsSer != entity.ActiveSocialEffects)
+                {
+                    entity.ActiveSocialEffects = socialEffectsSer;
+                    if (save == false) { save = true; }
+                }
+                if (detail.SocialPointsPerLevel != entity.SocialPointsPerLevel)
+                {
+                    entity.SocialPointsPerLevel = detail.SocialPointsPerLevel;
+                    if (save == false) { save = true; }
+                }
+                if (detail.SocialPool != entity.SocialPool)
+                {
+                    entity.SocialPool = detail.SocialPool;
+                    if (save == false) { save = true; }
+                }
+                var socialSkillsSer = JsonConvert.SerializeObject(detail.SocialSkills);
+                if (socialSkillsSer != entity.SocialSkills)
+                {
+                    entity.SocialSkills = socialSkillsSer;
+                    if (save == false) { save = true; }
+                }
+                if (detail.SocialStressLethal != entity.SocialStressLethal)
+                {
+                    entity.SocialStressLethal = detail.SocialStressLethal;
+                    if (save == false) { save = true; }
+                }
+                if (detail.SocialStressNonlethal != entity.SocialStressNonlethal)
+                {
+                    entity.SocialStressNonlethal = detail.SocialStressNonlethal;
+                    if (save == false) { save = true; }
+                }
+                var negativeSocialTraitsSer = JsonConvert.SerializeObject(detail.NegativeSocialTraits);
+                if (negativeSocialTraitsSer != entity.NegativeSocialTraits)
+                {
+                    entity.NegativeSocialTraits = negativeSocialTraitsSer;
+                    if (save == false) { save = true; }
+                }
+                if (detail.Notes != entity.Notes)
+                {
+                    entity.Notes = detail.Notes;
+                    if (save == false) { save = true; }
+                }
+                if (detail.PlayerId != entity.PlayerId)
+                {
+                    entity.PlayerId = detail.PlayerId;
+                    if (save == false) { save = true; }
+                }
+
+                var positiveMentalTraitsSer = JsonConvert.SerializeObject(detail.PositiveMentalTraits);
+                if (positiveMentalTraitsSer != entity.PositiveMentalTraits)
+                {
+                    entity.PositiveMentalTraits = positiveMentalTraitsSer;
+                    if (save == false) { save = true; }
+                }
+                var positivePhysicalTraitsSer = JsonConvert.SerializeObject(detail.PositivePhysicalTraits);
+                if (positivePhysicalTraitsSer != entity.PositivePhysicalTraits)
+                {
+                    entity.PositivePhysicalTraits = positivePhysicalTraitsSer;
+                    if (save == false) { save = true; }
+                }
+                var positiveSocialTraitsSer = JsonConvert.SerializeObject(detail.PositiveSocialTraits);
+                if (positiveSocialTraitsSer != entity.PositiveSocialTraits)
+                {
+                    entity.PositiveSocialTraits = positiveSocialTraitsSer;
+                    if (save == false) { save = true; }
+                }
+                if (detail.Resolution != entity.Resolution)
+                {
+                    entity.Resolution = detail.Resolution;
+                    if (save == false) { save = true; }
+                }
+                var specialPoolsSer = JsonConvert.SerializeObject(detail.SpecialPools);
+                if (specialPoolsSer != entity.SpecialPools)
+                {
+                    entity.SpecialPools = specialPoolsSer;
+                    if (save == false) { save = true; }
+                }
+                if (detail.Species != entity.Species)
+                {
+                    entity.Species = detail.Species ?? string.Empty;
+                    if (save == false) { save = true; }
+                }
+                if (detail.Strength != entity.Strength)
+                {
+                    entity.Strength = detail.Strength;
+                    if (save == false) { save = true; }
+                }
+                var templatesSer = JsonConvert.SerializeObject(detail.Templates);
+                if (templatesSer != entity.Templates)
+                {
+                    entity.Templates = templatesSer;
+                    if (save == false) { save = true; }
+                }
+                if (detail.Vitality != entity.Vitality)
+                {
+                    entity.Vitality = detail.Vitality;
+                    if (save == false) { save = true; }
+                }
+                if (detail.Wit != entity.Wit)
+                {
+                    entity.Wit = detail.Wit;
+                    if (save == false) { save = true; }
+                }
+                if (detail.Willpower != entity.Willpower)
+                {
+                    entity.Willpower = detail.Willpower;
+                    if (save == false) { save = true; }
+                }
+
+                if (save == true)
+                {
+                    entity.UpdatedBy = detail.CurrentUserId;
+                    entity.DateUpdated = now;
+
+                    await _dataContext.SaveChangesAsync();
+                    result.CharacterId = entity.Id;                  
+                }
+
+                var existingPowers = await _dataContext.TabletopCharacterPowers
+                    .Where(o => o.IsActive && o.TabletopCharacterId == entity.Id)
+                    .ToListAsync();
+
+                var savePowers = false;
+
+                existingPowers.ForEach(o =>
+                {
+                    if (detail.PowerIds.Contains(o.Id) == false)
+                    {
+                        o.IsActive = false;
+
+                        if (savePowers == false)
+                        {
+                            savePowers = true;
+                        }
+                    }
+                });
+
+                var existingPowerIds = existingPowers.Select(o => o.Id).ToList();
+                var newPowerEntities = new List<Data.Models.TabletopCharacterPower>();
+                foreach (var powerId in detail.PowerIds.Where(o => existingPowerIds.Contains(o) == false))
+                {
+                    var powerEntity = new Data.Models.TabletopCharacterPower()
+                    {
+                        DateCreated = now,
+                        IsActive = true,
+                        TabletopCharacter = entity,
+                        TabletopPowerId = powerId
+                    };
+                    newPowerEntities.Add(powerEntity);
+
+                    if (savePowers == false)
+                    {
+                        savePowers = true;
+                    }
+                }
+
+                var existingFactions = await _dataContext.TabletopCharacterFactions
+                    .Where(o => o.IsActive && o.TabletopCharacterId == entity.Id)
+                    .ToListAsync();
+
+                var saveFactions = false;
+
+                existingFactions.ForEach(o =>
+                {
+                    if (detail.FactionIds.Contains(o.Id) == false)
+                    {
+                        o.IsActive = false;
+
+                        if (saveFactions == false)
+                        {
+                            saveFactions = true;
+                        }
+                    }
+                });
+
+                var existingFactionIds = existingFactions.Select(o => o.Id).ToList();
+                var newFactionEntities = new List<Data.Models.TabletopCharacterFaction>();
+                foreach (var factionId in detail.FactionIds.Where(o => existingFactionIds.Contains(o) == false))
+                {
+                    var factionEntity = new Data.Models.TabletopCharacterFaction()
+                    {
+                        DateCreated = now,
+                        IsActive = true,
+                        TabletopCharacter = entity,
+                        TabletopFactionId = factionId
+                    };
+                    newFactionEntities.Add(factionEntity);
+
+                    if (saveFactions == false)
+                    {
+                        saveFactions = true;
+                    }
+                }
+
+                if (savePowers == true || saveFactions == true)
+                {
+                    await _dataContext.SaveChangesAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                result.ErrorMessage = $"An error occurred while attempting to save the character: {ex.Message}";
+            }
+
+            return result;
+        }
+
+        public async Task<General.TabletopCharacterView> GetTabletopCharacterViewAsync(int? characterId)
+        {
+            var result = new General.TabletopCharacterView();
+            General.TabletopCharacterDetail? detail;
+
+            if (characterId == null)
+            {
+                detail = new General.TabletopCharacterDetail()
+                {
+                    Level = 1,
+                    Strength = 10,
+                    Dexterity = 10,
+                    Vitality = 10,
+                    Logic = 10,
+                    Wit = 10,
+                    Willpower = 10,
+                    Charisma = 10,
+                    Empathy = 10,
+                    Resolution = 10,
+                    IsMale = true
+                };
+            }
+            else
+            {
+                var characterQuery = await _dataContext.TabletopCharacters
+                    .Where(o => o.IsActive && characterId == o.Id)
+                    .Select(o => new
+                    {
+                        Character = o,
+                        Powers = o.TabletopCharacterPowers
+                        .Where(p => p.IsActive)
+                        .Select(p => p.Id)
+                        .ToList()
+                    }).FirstOrDefaultAsync();
+
+                if (characterQuery == null)
+                {
+                    throw new ArgumentException("Character not found");
+                }
+
+                detail = new General.TabletopCharacterDetail()
+                {
+                    Id = characterQuery.Character.Id,
+                    Age = characterQuery.Character.Age,
+                    Dexterity = characterQuery.Character.Dexterity,
+                    Charisma = characterQuery.Character.Charisma,
+                    Empathy = characterQuery.Character.Empathy,
+                    Inspiration = characterQuery.Character.Inspiration,
+                    IsMale = characterQuery.Character.IsMale,
+                    Level = characterQuery.Character.Level,
+                    Logic = characterQuery.Character.Logic,
+                    MentalPointsPerLevel = characterQuery.Character.MentalPointsPerLevel,
+                    MentalPool = characterQuery.Character.MentalPool,
+                    Name = characterQuery.Character.Name,
+                    MentalStressLethal = characterQuery.Character.MentalStressLethal,
+                    MentalStressNonlethal = characterQuery.Character.MentalStressNonlethal,
+                    Notes = characterQuery.Character.Notes,
+                    PhysicalPointsPerLevel = characterQuery.Character.PhysicalPointsPerLevel,
+                    PhysicalPool = characterQuery.Character.PhysicalPool,
+                    PhysicalStressLethal = characterQuery.Character.PhysicalStressLethal,
+                    PlayerId = characterQuery.Character.PlayerId,
+                    PhysicalStressNonlethal = characterQuery.Character.PhysicalStressNonlethal,
+                    Resolution = characterQuery.Character.Resolution,
+                    SocialPointsPerLevel = characterQuery.Character.SocialPointsPerLevel,
+                    SocialPool = characterQuery.Character.SocialPool,
+                    SocialStressLethal = characterQuery.Character.SocialStressLethal,
+                    Species = characterQuery.Character.Species,
+                    Wit = characterQuery.Character.Wit,
+                    Willpower = characterQuery.Character.Willpower,
+                    Vitality = characterQuery.Character.Vitality,
+                    Strength = characterQuery.Character.Strength,
+                    SocialStressNonlethal = characterQuery.Character.SocialStressNonlethal,
+                    PowerIds = characterQuery.Powers
+                };
+
+                if (string.IsNullOrWhiteSpace(characterQuery.Character.Items) == false)
+                {
+                    var deser = JsonConvert.DeserializeObject<TabletopCharacterItemWrapper>(characterQuery.Character.Items);
+                    if (deser != null)
+                    {
+                        detail.Items = deser.Items;
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(characterQuery.Character.Archetypes) == false)
+                {
+                    var deser = JsonConvert.DeserializeObject<List<string>>(characterQuery.Character.Archetypes);
+                    if (deser != null)
+                    {
+                        detail.Archetypes = deser;
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(characterQuery.Character.Templates) == false)
+                {
+                    var deser = JsonConvert.DeserializeObject<List<string>>(characterQuery.Character.Templates);
+                    if (deser != null)
+                    {
+                        detail.Templates = deser;
+                    }
+                }
+
+
+                if (string.IsNullOrWhiteSpace(characterQuery.Character.ActiveMentalEffects) == false)
+                {
+                    var deser = JsonConvert.DeserializeObject<TabletopCharacterEffectWrapper>(characterQuery.Character.ActiveMentalEffects);
+                    if (deser != null)
+                    {
+                        detail.MentalEffects = deser.Effects;
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(characterQuery.Character.ActivePhysicalEffects) == false)
+                {
+                    var deser = JsonConvert.DeserializeObject<TabletopCharacterEffectWrapper>(characterQuery.Character.ActivePhysicalEffects);
+                    if (deser != null)
+                    {
+                        detail.PhysicalEffects = deser.Effects;
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(characterQuery.Character.ActiveSocialEffects) == false)
+                {
+                    var deser = JsonConvert.DeserializeObject<TabletopCharacterEffectWrapper>(characterQuery.Character.ActiveSocialEffects);
+                    if (deser != null)
+                    {
+                        detail.SocialEffects = deser.Effects;
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(characterQuery.Character.PhysicalSkills) == false)
+                {
+                    var deser = JsonConvert.DeserializeObject<TabletopCharacterSkillWrapper>(characterQuery.Character.PhysicalSkills);
+                    if (deser != null)
+                    {
+                        detail.PhysicalSkills = deser.Skills;
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(characterQuery.Character.MentalSkills) == false)
+                {
+                    var deser = JsonConvert.DeserializeObject<TabletopCharacterSkillWrapper>(characterQuery.Character.MentalSkills);
+                    if (deser != null)
+                    {
+                        detail.MentalSkills = deser.Skills;
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(characterQuery.Character.SocialSkills) == false)
+                {
+                    var deser = JsonConvert.DeserializeObject<TabletopCharacterSkillWrapper>(characterQuery.Character.SocialSkills);
+                    if (deser != null)
+                    {
+                        detail.SocialSkills = deser.Skills;
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(characterQuery.Character.SpecialPools) == false)
+                {
+                    var deser = JsonConvert.DeserializeObject<TabletopCharacterSpecialPoolWrapper>(characterQuery.Character.SpecialPools);
+                    if (deser != null)
+                    {
+                        detail.SpecialPools = deser.Pools;
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(characterQuery.Character.PositivePhysicalTraits) == false)
+                {
+                    var deser = JsonConvert.DeserializeObject<List<string>>(characterQuery.Character.PositivePhysicalTraits);
+                    if (deser != null)
+                    {
+                        detail.PositivePhysicalTraits = deser;
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(characterQuery.Character.PositiveMentalTraits) == false)
+                {
+                    var deser = JsonConvert.DeserializeObject<List<string>>(characterQuery.Character.PositiveMentalTraits);
+                    if (deser != null)
+                    {
+                        detail.PositiveMentalTraits = deser;
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(characterQuery.Character.PositiveSocialTraits) == false)
+                {
+                    var deser = JsonConvert.DeserializeObject<List<string>>(characterQuery.Character.PositiveSocialTraits);
+                    if (deser != null)
+                    {
+                        detail.PositiveSocialTraits = deser;
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(characterQuery.Character.NegativePhysicalTraits) == false)
+                {
+                    var deser = JsonConvert.DeserializeObject<List<string>>(characterQuery.Character.NegativePhysicalTraits);
+                    if (deser != null)
+                    {
+                        detail.NegativePhysicalTraits = deser;
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(characterQuery.Character.NegativeMentalTraits) == false)
+                {
+                    var deser = JsonConvert.DeserializeObject<List<string>>(characterQuery.Character.NegativeMentalTraits);
+                    if (deser != null)
+                    {
+                        detail.NegativeMentalTraits = deser;
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(characterQuery.Character.NegativeSocialTraits) == false)
+                {
+                    var deser = JsonConvert.DeserializeObject<List<string>>(characterQuery.Character.NegativeSocialTraits);
+                    if (deser != null)
+                    {
+                        detail.NegativeSocialTraits = deser;
+                    }
+                }
+            }
+
+            var users = await _dataContext.Users
+                .Where(o => o.IsActive)
+                .Select(o => new General.KeyValue()
+                {
+                    Id = o.Id,
+                    Name = o.Username
+                }).ToListAsync();
+
+            result.Users = users;
+
+            var factions = await _dataContext.TabletopFactions
+                .Where(o => o.IsActive)
+                .Select(o => new General.TabletopFaction()
+                {
+                    Id = o.Id,
+                    Description = o.Notes,
+                    Name = o.Name
+                }).ToListAsync();
+
+            result.Factions = factions;
+            result.Species = GetTabletopSpecies();
+
+            var powers = await _dataContext.TabletopPowers
+                .Where(o => o.IsActive)
+                .Select(o => new General.TabletopPower()
+                {
+                    Description = o.Description,
+                    ActiveEffect = o.ActiveEffect,
+                    Id = o.Id,
+                    PassiveEffect = o.PassiveEffect,
+                    Name = o.Name,
+                    TabletopCharacterCategoryId = o.TabletopCharacterCategoryId,
+                    TabletopCharacterPowerSourceId = o.TabletopCharacterPowerSourceId
+                }).ToListAsync();
+
+            result.Powers = powers;
+            return result;
+        }
+
+        public async Task<General.TabletopSettingsView> GetTabletopSetingsAsync() 
+        {
+            var factions = await _dataContext.TabletopFactions
+                .Where(o => o.IsActive)
+                .Select(o => new TabletopFaction() 
+                {
+                    Description = o.Notes,
+                    Name = o.Name,
+                    Id = o.Id,
+                    CharacterCount = o.TabletopCharacterFactions.Count(f => f.IsActive &&
+                        f.TabletopFaction.IsActive && f.TabletopCharacter.IsActive)
+                }).ToListAsync();
+
+            var powers = await _dataContext.TabletopPowers
+                .Where(o => o.IsActive)
+                .Select(o => new TabletopPower()
+                {
+                    Description = o.Description,
+                    ActiveEffect = o.ActiveEffect,
+                    PassiveEffect = o.PassiveEffect,
+                    Name = o.Name,
+                    Id = o.Id,
+                    TabletopCharacterCategoryId = o.TabletopCharacterCategoryId,
+                    TabletopCharacterPowerSourceId = o.TabletopCharacterPowerSourceId,
+                    CharacterCount = o.TabletopCharacterPowers.Count(f => f.IsActive &&
+                        f.TabletopPower.IsActive && f.TabletopCharacter.IsActive)
+                }).ToListAsync();
+
+            var detail = new TabletopSettingsDetail() 
+            {
+                Factions =  factions,
+                Powers = powers
+            };
+           
+            return new TabletopSettingsView()
+            {
+                Detail = detail
+            };
+        }
+
+        public async Task<General.TabletopSettingsSave> SaveTabletopSettingsAsync(TabletopSettingsDetail detail)
+        {
+            var result = new TabletopSettingsSave()
+            {
+                Detail = detail
+            };
+
+            var now = DateTime.UtcNow;
+
+            try
+            {
+                var activePowers = await _dataContext.TabletopPowers
+                    .Where(o => o.IsActive)
+                    .ToListAsync();
+
+
+                var savingPowerIds = detail.Powers.Select(o => o.Id).ToList();
+                var activePowerIds = activePowers.Select(o => o.Id).ToList();
+
+                activePowers.ForEach(o =>
+                {
+                    if (savingPowerIds.Contains(o.Id) == false)
+                    {
+                        o.IsActive = false;
+                    }
+                    else
+                    {
+                        var match = detail.Powers.Find(f => f.Id == o.Id);
+
+                        if (match!.ActiveEffect != o.ActiveEffect)
+                        {
+                            o.ActiveEffect = match.ActiveEffect;
+                        }
+                        if (match!.Description != o.Description)
+                        {
+                            o.Description = match.Description;
+                        }
+                        if (match!.Name != o.Name)
+                        {
+                            o.Name = match.Name ?? string.Empty;
+                        }
+                        if (match!.PassiveEffect != o.PassiveEffect)
+                        {
+                            o.PassiveEffect = match.PassiveEffect;
+                        }
+                        if (match!.TabletopCharacterCategoryId != o.TabletopCharacterCategoryId)
+                        {
+                            o.TabletopCharacterCategoryId = match.TabletopCharacterCategoryId;
+                        }
+                        if (match!.TabletopCharacterPowerSourceId != o.TabletopCharacterPowerSourceId)
+                        {
+                            o.TabletopCharacterPowerSourceId = match.TabletopCharacterPowerSourceId;
+                        }
+                    }
+                });
+
+                foreach (var power in detail.Powers.Where(o => activePowerIds.Contains(o.Id ?? 0) == false))
+                {
+                    var newEntity = new Data.Models.TabletopPower()
+                    {
+                        DateCreated = now,
+                        Description = power.Description,
+                        ActiveEffect = power.ActiveEffect,
+                        IsActive = true,
+                        Name = power.Name ?? string.Empty,
+                        PassiveEffect = power.PassiveEffect,
+                        TabletopCharacterCategoryId = power.TabletopCharacterCategoryId,
+                        TabletopCharacterPowerSourceId = power.TabletopCharacterPowerSourceId,
+                        CreatedBy = detail.UserId ?? 0
+                    };
+
+                    _dataContext.TabletopPowers.Add(newEntity);
+                }
+
+                var activeFactions = await _dataContext.TabletopFactions
+                    .Where(o => o.IsActive)
+                    .ToListAsync();
+
+                var savingFactionIds = detail.Factions.Select(o => o.Id).ToList();
+                var activeFactionIds = activeFactions.Select(o => o.Id).ToList();
+
+                activeFactions.ForEach(o =>
+                {
+                    if (savingFactionIds.Contains(o.Id) == false)
+                    {
+                        o.IsActive = false;
+                    }
+                    else
+                    {
+                        var match = detail.Factions.Find(f => f.Id == o.Id);
+
+                        if (match!.Description != o.Notes)
+                        {
+                            o.Notes = match.Description;
+                        }
+                        if (match!.Name != o.Name)
+                        {
+                            o.Name = match.Name ?? string.Empty;
+                        }
+                    }
+                });
+
+                foreach (var faction in detail.Factions.Where(o => activeFactionIds.Contains(o.Id ?? 0) == false))
+                {
+                    var newEntity = new Data.Models.TabletopFaction()
+                    {
+                        DateCreated = now,
+                        Notes = faction.Description,
+                        IsActive = true,
+                        Name = faction.Name ?? string.Empty,
+                        CreatedBy = detail.UserId ?? 0
+                    };
+
+                    _dataContext.TabletopFactions.Add(newEntity);
+                }
+
+                await _dataContext.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                result.ErrorMessage = $"An error occurred while trying to save the tabletop settings: {ex.Message}";
+            }
+
+            return result;
+        }
+    }
 }
 

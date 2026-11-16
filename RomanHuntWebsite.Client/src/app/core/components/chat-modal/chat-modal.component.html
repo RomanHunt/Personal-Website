@@ -30,7 +30,7 @@
               </div>
             </div>
           </div>
-          <div class="col-lg-9 col-6 p-3 text-start text-wrap chat-message-text" [innerHtml]="message.text | safeHtml"></div>
+          <div class="col-lg-9 col-6 p-3 text-start text-wrap chat-message-text" [innerHtml]="message.text ?? '' | safeHtml"></div>
         </div>
       </div>
     </div>
@@ -98,7 +98,7 @@
               </div>
             </div>
           </div>
-          <div class="col-lg-9 col-6 p-1 text-start text-wrap chat-message-text" [innerHtml]="message.text | safeHtml"></div>
+          <div class="col-lg-9 col-6 p-1 text-start text-wrap chat-message-text" [innerHtml]="message.text ?? '' | safeHtml"></div>
         </div>
       </div>
 

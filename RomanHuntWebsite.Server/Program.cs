@@ -4,6 +4,7 @@ using Resend;
 using RomanHuntWebsite.Server;
 using RomanHuntWebsite.Server.Data;
 using System.Reflection;
+using TypeGen.Core;
 using TypeGen.Core.Generator;
 
 // CRITICAL FIX FOR CLIENT STARTUP: Allow MSBuild to trigger generation without launching the web app
@@ -22,12 +23,29 @@ if (args.Contains("--typegen"))
         System.IO.Directory.CreateDirectory(targetDir);
 
         generator.Options.BaseOutputDirectory = targetDir;
+        generator.Options.CsNullableTranslation = StrictNullTypeUnionFlags.Null;
+
+        // 1. Find all full type names in your DatabaseModels namespace
+        var dbModelNames = Assembly.GetExecutingAssembly()
+            .GetTypes()
+            .Where(t => t.Namespace == "RomanHuntWebsite.Server.Data.Models" && t.FullName != null)
+            .Select(t => t.FullName!);
+
+        // 2. Add them to TypeGen's blacklist (preserving existing defaults like IDisposable)
+        foreach (var fullName in dbModelNames)
+        {
+            generator.Options.TypeBlacklist.Add(fullName);
+        }
+
         generator.Generate(Assembly.GetExecutingAssembly());
 
         // Consolidation Logic
         string consolidatedFilePath = System.IO.Path.Combine(targetDir, "models.ts");
         var consolidatedContent = new System.Text.StringBuilder();
-        var generatedFiles = System.IO.Directory.GetFiles(targetDir, "*.ts").Where(f => !f.EndsWith("models.ts"));
+
+        // 1. Add SearchOption.AllDirectories to find files inside namespace subfolders
+        var generatedFiles = System.IO.Directory.GetFiles(targetDir, "*.ts", System.IO.SearchOption.AllDirectories)
+            .Where(f => !f.EndsWith("models.ts", StringComparison.OrdinalIgnoreCase));
 
         foreach (var file in generatedFiles)
         {
@@ -38,6 +56,12 @@ if (args.Contains("--typegen"))
             consolidatedContent.AppendLine(string.Join(Environment.NewLine, cleanLines));
             consolidatedContent.AppendLine();
             System.IO.File.Delete(file);
+        }
+
+        // 2. Remove any empty namespace folders left behind in targetDir
+        foreach (var dir in System.IO.Directory.GetDirectories(targetDir))
+        {
+            System.IO.Directory.Delete(dir, true);
         }
 
         System.IO.File.WriteAllText(consolidatedFilePath, consolidatedContent.ToString());

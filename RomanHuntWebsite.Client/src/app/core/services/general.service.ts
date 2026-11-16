@@ -92,4 +92,30 @@ export class GeneralService {
     return this.http.post<General.SetAvatarReturn>(
       this.apiBaseUrl + '/General/UploadAvatar/' + userId + '/avatar', formData);
   }
+
+  getTabletopCharacters(query: General.TabletopCharacterListQuery): Observable<General.TabletopCharacterList> {
+    return this.http.post<General.TabletopCharacterList>(
+      this.apiBaseUrl + '/General/TabletopCharactersList', query);
+  }
+
+  saveTabletopCharacter(detail: General.TabletopCharacterDetail): Observable<General.TabletopCharacterSave> {
+    return this.http.post<General.TabletopCharacterSave>(
+      this.apiBaseUrl + '/General/SaveTabletopCharacterDetail', detail);
+  }
+
+  getTabletopCharacter(characterId: number): Observable<General.TabletopCharacterView> {
+    return this.http.get<General.TabletopCharacterView>(
+      this.apiBaseUrl + '/General/TabletopCharacterView/' + characterId);
+  }
+
+  getTabletopSettings(): Observable<General.TabletopSettingsView> {
+    return this.http.get<General.TabletopSettingsView>(
+      this.apiBaseUrl + '/General/TabletopSetings');
+  }
+
+  saveTabletopSettings(detail: General.TabletopSettingsDetail): Observable<General.TabletopSettingsSave> {
+    return this.http.post<General.TabletopSettingsSave>(
+      this.apiBaseUrl + '/General/SaveTabletopSettings', detail);
+  }
+
 }

@@ -1,3 +1,4 @@
+using RomanHuntWebsite.Server.General;
 using System.Collections;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -53,6 +54,14 @@ namespace RomanHuntWebsite.Server.Data.Models
         public ICollection<ChatFolderPermission> ChatFolderPermissions { get; set; } = new List<ChatFolderPermission>();
         public ICollection<ChatMessage> ChatMessages { get; set; } = new List<ChatMessage>();
         public ICollection<ChatPermission> ChatPermissions { get; set; } = new List<ChatPermission>();
+        public ICollection<TabletopPower> TabletopPowers { get; set; } = new List<TabletopPower>();
+
+        public ICollection<TabletopCharacter> TabletopCharacterPlayers { get; set; } = new List<TabletopCharacter>();
+        public ICollection<TabletopCharacter> TabletopCharacterCreates { get; set; } = new List<TabletopCharacter>();
+        public ICollection<TabletopCharacter> TabletopCharacterUpdates { get; set; } = new List<TabletopCharacter>();
+        public ICollection<TabletopFaction> TabletopFactions { get; set; } = new List<TabletopFaction>();
+
+
         public byte[]? Avatar { get; set; }
         public bool IsEmailConfirmed { get; set; }
 
@@ -86,6 +95,7 @@ namespace RomanHuntWebsite.Server.Data.Models
         public ICollection<Chat> Chats { get; set; } = new List<Chat>();
         public ICollection<ChatFolderPermission> ChatFolderPermissions { get; set; } = new List<ChatFolderPermission>();
         public ICollection<ChatFolder> ChatFolders { get; set; } = new List<ChatFolder>();
+        public User User { get; set; } = null!;
     }
 
 
@@ -105,7 +115,7 @@ namespace RomanHuntWebsite.Server.Data.Models
         public ChatFolder ParentChatFolder { get; set; } = null!;
         public ICollection<ChatMessage> ChatMessages { get; set; } = new List<ChatMessage>();
         public ICollection<ChatPermission> ChatPermissions { get; set; } = new List<ChatPermission>();
-
+        public User User { get; set; } = null!;
     }
 
     [Table("ChatFolderPermissions")] // Maps this class explicitly to a MySQL table
@@ -148,4 +158,131 @@ namespace RomanHuntWebsite.Server.Data.Models
         public Chat Chat { get; set; } = null!;
         public User User { get; set; } = null!;
     }
+
+    [Table("TabletopCharacters")] // Maps this class explicitly to a MySQL table
+    public class TabletopCharacter
+    {
+        [Key] // Defines this property as the Primary Key
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Age { get; set; } = string.Empty;
+        public string Species { get; set; } = string.Empty;
+        public int Level { get; set; }
+        public int Strength { get; set; }
+        public int Dexterity { get; set; }
+        public int Vitality { get; set; }
+        public int Logic { get; set; }
+        public int Wit { get; set; }
+        public int Willpower { get; set; }
+        public int Charisma { get; set; }
+        public int Resolution { get; set; }
+        public int Empathy { get; set; }
+        public int PhysicalPool { get; set; }
+        public int MentalPool { get; set; }
+        public int SocialPool { get; set; }
+        public int? PlayerId { get; set; }
+        public string? Templates { get; set; }
+        public string? Archetypes { get; set; }
+        public string PositivePhysicalTraits { get; set; } = string.Empty;
+        public string NegativePhysicalTraits { get; set; } = string.Empty;
+        public string PositiveMentalTraits { get; set; } = string.Empty;
+        public string NegativeMentalTraits { get; set; } = string.Empty;
+        public string PositiveSocialTraits { get; set; } = string.Empty;
+        public string NegativeSocialTraits { get; set; } = string.Empty;
+        public DateTime DateCreated { get; set; } = DateTime.UtcNow;
+        public DateTime DateUpdated { get; set; } = DateTime.UtcNow;
+        public bool IsActive { get; set; } = true;
+        public string? Items { get; set; }
+        public int Inspiration { get; set; }
+        public string? SpecialPools { get; set; }
+        public string PhysicalSkills { get; set; } = string.Empty;
+        public string MentalSkills { get; set; } = string.Empty;
+        public string SocialSkills { get; set; } = string.Empty;
+        public int PhysicalStressLethal { get; set; }
+        public int MentalStressLethal { get; set; }
+        public int SocialStressLethal { get; set; }
+        public int PhysicalStressNonlethal { get; set; }
+        public int MentalStressNonlethal { get; set; }
+        public int SocialStressNonlethal { get; set; }
+        public string? ActivePhysicalEffects { get; set; }
+        public string? ActiveMentalEffects { get; set; }
+        public string? ActiveSocialEffects { get; set; }
+        public int PhysicalPointsPerLevel { get; set; }
+        public int MentalPointsPerLevel { get; set; }
+        public int SocialPointsPerLevel { get; set; }
+        public int CreatedBy { get; set; }
+        public int UpdatedBy { get; set; }
+        public User? UserPlayer { get; set; }
+        public User UserCreatedBy { get; set; } = null!;
+        public User UserUpdatedBy { get; set; } = null!;
+        public bool IsMale { get; set; }
+        public string? Notes { get; set; }
+        public ICollection<TabletopCharacterPower> TabletopCharacterPowers { get; set; } = new List<TabletopCharacterPower>();
+        public ICollection<TabletopCharacterFaction> TabletopCharacterFactions { get; set; } = new List<TabletopCharacterFaction>();
+    }
+
+    [Table("TabletopPowers")] // Maps this class explicitly to a MySQL table
+    public class TabletopPower
+    {
+        [Key] // Defines this property as the Primary Key
+        public int Id { get; set; }
+        public string Name { get; set; } = String.Empty;
+        public string? Description { get; set; }
+        public string? PassiveEffect { get; set; }
+        public string? ActiveEffect { get; set; }
+        public bool IsActive { get; set; } = true;
+        public DateTime DateCreated { get; set; } = DateTime.UtcNow;
+        public int CreatedBy { get; set; }
+        public User User { get; set; } = null!;
+        public int TabletopCharacterCategoryId { get; set; }
+        public int TabletopCharacterPowerSourceId { get; set; }
+        public ICollection<TabletopCharacterPower> TabletopCharacterPowers { get; set; } = new List<TabletopCharacterPower>();
+    }
+
+
+    [Table("TabletopCharacterPowers")] // Maps this class explicitly to a MySQL table
+    public class TabletopCharacterPower
+    {
+        [Key] // Defines this property as the Primary Key
+        public int Id { get; set; }
+        public int TabletopCharacterId { get; set; }
+        public int TabletopPowerId { get; set; }
+        public bool IsActive { get; set; } = true;
+        public DateTime DateCreated { get; set; } = DateTime.Now;
+
+        public TabletopCharacter TabletopCharacter { get; set; } = null!;
+        public TabletopPower TabletopPower { get; set; } = null!;
+    }
+
+
+    [Table("TabletopFactions")] // Maps this class explicitly to a MySQL table
+    public class TabletopFaction
+    {
+        [Key] // Defines this property as the Primary Key
+        public int Id { get; set; }
+        public string Name { get; set; } = String.Empty;
+        public string? Notes { get; set; }
+        public bool IsActive { get; set; } = true;
+        public DateTime DateCreated { get; set; } = DateTime.Now;
+        public int CreatedBy { get; set; }
+        public ICollection<Data.Models. TabletopCharacterFaction> TabletopCharacterFactions { get; set; } = new List<TabletopCharacterFaction>();
+        public User User { get; set; } = null!;
+
+    }
+
+    [Table("TabletopCharacterFactions")] // Maps this class explicitly to a MySQL table
+    public class TabletopCharacterFaction
+    {
+        [Key] // Defines this property as the Primary Key
+        public int Id { get; set; }
+        public int TabletopCharacterId { get; set; }
+        public int TabletopFactionId { get; set; }
+        public bool IsActive { get; set; } = true;
+        public DateTime DateCreated { get; set; } = DateTime.Now;
+
+        public TabletopCharacter TabletopCharacter { get; set; } = null!;
+        public TabletopFaction TabletopFaction { get; set; } = null!;
+    }
+
 }
+

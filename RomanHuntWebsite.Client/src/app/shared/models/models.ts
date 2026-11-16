@@ -4,7 +4,7 @@
  */
 
 export interface AccountEmailReturn {
-    responseMessage: string;
+    responseMessage: string | null;
 }
 
 
@@ -14,7 +14,7 @@ export interface AccountEmailReturn {
  */
 
 export interface AccountEmailSubmit {
-    email: string;
+    email: string | null;
     forgotPassword: boolean;
     accountActivation: boolean;
 }
@@ -26,7 +26,7 @@ export interface AccountEmailSubmit {
  */
 
 export interface ActivateAccountReturn {
-    responseMessage: string;
+    responseMessage: string | null;
 }
 
 
@@ -36,7 +36,7 @@ export interface ActivateAccountReturn {
  */
 
 export interface ChangePasswordReturn {
-    responseMessage: string;
+    responseMessage: string | null;
 }
 
 
@@ -46,8 +46,8 @@ export interface ChangePasswordReturn {
  */
 
 export interface ChangePasswordSubmit {
-    token: string;
-    password: string;
+    token: string | null;
+    password: string | null;
 }
 
 
@@ -57,8 +57,8 @@ export interface ChangePasswordSubmit {
  */
 
 export interface ChatFolderSummary {
-    folderId: number;
-    folderName: string;
+    folderId: number | null;
+    folderName: string | null;
 }
 
 
@@ -69,8 +69,8 @@ export interface ChatFolderSummary {
 
 export interface ChatMessage {
     id: number;
-    text: string;
-    userName: string;
+    text: string | null;
+    userName: string | null;
     lastUpdated: Date;
     userId: number;
 }
@@ -82,10 +82,10 @@ export interface ChatMessage {
  */
 
 export interface ChatSummary {
-    chatId: number;
+    chatId: number | null;
     messageCount: number;
     lastUpdated: Date;
-    chatName: string;
+    chatName: string | null;
 }
 
 
@@ -95,8 +95,8 @@ export interface ChatSummary {
  */
 
 export interface CreateChatFolderSubmit {
-    chatName: string;
-    parentFolderId: number;
+    chatName: string | null;
+    parentFolderId: number | null;
     isPublic: boolean;
     allowedUserIds: number[];
     userId: number;
@@ -110,8 +110,8 @@ export interface CreateChatFolderSubmit {
 
 export interface CreateChatMessageSubmit {
     userId: number;
-    chatMessageId: number;
-    chatMessageText: string;
+    chatMessageId: number | null;
+    chatMessageText: string | null;
     chatId: number;
     pageNumber: number;
 }
@@ -124,7 +124,7 @@ export interface CreateChatMessageSubmit {
 
 export interface CreateChatReturn {
     id: number;
-    chatName: string;
+    chatName: string | null;
 }
 
 
@@ -134,8 +134,8 @@ export interface CreateChatReturn {
  */
 
 export interface CreateChatSubmit {
-    chatName: string;
-    parentFolderId: number;
+    chatName: string | null;
+    parentFolderId: number | null;
     isPublic: boolean;
     allowedUserIds: number[];
     userId: number;
@@ -151,9 +151,9 @@ export interface CreateChatSubmit {
 export interface GetChatFolderReturn {
     chatFolders: ChatFolderSummary[];
     chats: ChatSummary[];
-    chatFolderName: string;
+    chatFolderName: string | null;
     chatFolderId: number;
-    parentChatFolderId: number;
+    parentChatFolderId: number | null;
 }
 
 
@@ -164,7 +164,7 @@ export interface GetChatFolderReturn {
 
 
 export interface GetChatFolderRoot {
-    rootChatFolder: GetChatFolderReturn;
+    rootChatFolder: GetChatFolderReturn | null;
     userIds: UserSummary[];
 }
 
@@ -175,8 +175,8 @@ export interface GetChatFolderRoot {
  */
 
 export interface GetChatFolderSubmit {
-    chatFolderId: number;
-    userId: number;
+    chatFolderId: number | null;
+    userId: number | null;
 }
 
 
@@ -189,7 +189,7 @@ export interface GetChatFolderSubmit {
 export interface GetChatReturn {
     id: number;
     messages: ChatMessage[];
-    chatName: string;
+    chatName: string | null;
     totalMessages: number;
 }
 
@@ -213,7 +213,7 @@ export interface GetChatSubmit {
 
 export interface KeyValue {
     id: number;
-    name: string;
+    name: string | null;
 }
 
 
@@ -223,9 +223,9 @@ export interface KeyValue {
  */
 
 export interface LoginReturn {
-    userId: string;
-    userName: string;
-    responseMessage: string;
+    userId: string | null;
+    userName: string | null;
+    responseMessage: string | null;
     successful: boolean;
 }
 
@@ -236,8 +236,8 @@ export interface LoginReturn {
  */
 
 export interface LoginSubmit {
-    userName: string;
-    password: string;
+    userName: string | null;
+    password: string | null;
 }
 
 
@@ -247,7 +247,7 @@ export interface LoginSubmit {
  */
 
 export interface NewUserReturn {
-    responseMessage: string;
+    responseMessage: string | null;
     successful: boolean;
 }
 
@@ -258,9 +258,9 @@ export interface NewUserReturn {
  */
 
 export interface NewUserSubmit {
-    userName: string;
-    email: string;
-    password: string;
+    userName: string | null;
+    email: string | null;
+    password: string | null;
 }
 
 
@@ -270,8 +270,328 @@ export interface NewUserSubmit {
  */
 
 export interface SetAvatarReturn {
-    responseMessage: string;
+    responseMessage: string | null;
     successful: boolean;
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+export enum TabletopCharacterCategory {
+    Physical = 0,
+    Mental = 1,
+    Social = 2,
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+
+export interface TabletopCharacterDetail {
+    id: number | null;
+    name: string | null;
+    playerId: number | null;
+    species: string | null;
+    isMale: boolean;
+    age: string | null;
+    level: number;
+    strength: number;
+    dexterity: number;
+    vitality: number;
+    logic: number;
+    wit: number;
+    willpower: number;
+    charisma: number;
+    resolution: number;
+    empathy: number;
+    physicalPool: number;
+    mentalPool: number;
+    socialPool: number;
+    templates: string[];
+    archetypes: string[];
+    positivePhysicalTraits: string[];
+    negativePhysicalTraits: string[];
+    positiveMentalTraits: string[];
+    negativeMentalTraits: string[];
+    positiveSocialTraits: string[];
+    negativeSocialTraits: string[];
+    powerIds: number[];
+    factionIds: number[];
+    inspiration: number;
+    items: TabletopCharacterItem[];
+    specialPools: KeyValue[];
+    physicalSkills: TabletopCharacterSkill[];
+    mentalSkills: TabletopCharacterSkill[];
+    socialSkills: TabletopCharacterSkill[];
+    physicalStressLethal: number;
+    physicalStressNonlethal: number;
+    mentalStressLethal: number;
+    mentalStressNonlethal: number;
+    socialStressLethal: number;
+    socialStressNonlethal: number;
+    physicalEffects: TabletopCharacterEffect[];
+    mentalEffects: TabletopCharacterEffect[];
+    socialEffects: TabletopCharacterEffect[];
+    physicalPointsPerLevel: number;
+    socialPointsPerLevel: number;
+    mentalPointsPerLevel: number;
+    notes: string | null;
+    currentUserId: number;
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+export enum TabletopCharacterEffectDurationUnit {
+    Round = 0,
+    Hour = 1,
+    Day = 2,
+    Session = 3,
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+export interface TabletopCharacterEffect {
+    name: string | null;
+    description: string | null;
+    duration: number;
+    durationUnitId: number;
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+export interface TabletopCharacterItem {
+    name: string | null;
+    notes: string | null;
+    quantity: number;
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+export interface TabletopCharacterListQuery {
+    sortDescending: boolean;
+    pageNumber: number;
+    sortBy: string | null;
+    nameFilter: string | null;
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+
+export interface TabletopCharacterList {
+    characters: TabletopCharacterSummary[];
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+export enum TabletopCharacterPowerSource {
+    Mundane = 0,
+    Other = 1,
+    Amber = 2,
+    Amethyst = 3,
+    Andarra = 4,
+    Diamond = 5,
+    Emerald = 6,
+    Ruby = 7,
+    Sapphire = 8,
+    Arcane = 9,
+    Spirit = 10,
+    Thelemics = 11,
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+export interface TabletopCharacterSave {
+    errorMessage: string | null;
+    characterId: number | null;
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+export enum TabletopCharacterSkillLevel {
+    General = 0,
+    Specialization = 1,
+    Expertise = 2,
+    Method = 3,
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+export interface TabletopCharacterSkill {
+    skillName: string | null;
+    skillParent: string | null;
+    skillLevelId: number;
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+export interface TabletopCharacterSpeciesCategory {
+    categoryName: string | null;
+    species: string[];
+    description: string | null;
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+export interface TabletopCharacterSummary {
+    id: number;
+    name: string | null;
+    playerName: string | null;
+    createdOn: Date;
+    species: string | null;
+    gender: string | null;
+    age: string | null;
+    level: number;
+    strength: number;
+    dexterity: number;
+    vitality: number;
+    logic: number;
+    wit: number;
+    willpower: number;
+    charisma: number;
+    resolution: number;
+    empathy: number;
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+
+export interface TabletopCharacterView {
+    detail: TabletopCharacterDetail | null;
+    factions: TabletopFaction[];
+    users: KeyValue[];
+    species: TabletopCharacterSpeciesCategory[];
+    powers: TabletopPower[];
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+
+export interface TabletopCharactersList {
+    characters: TabletopCharacterSummary[];
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+export interface TabletopFaction {
+    id: number | null;
+    name: string | null;
+    description: string | null;
+    characterCount: number;
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+export interface TabletopPower {
+    id: number | null;
+    name: string | null;
+    description: string | null;
+    passiveEffect: string | null;
+    activeEffect: string | null;
+    tabletopCharacterCategoryId: number;
+    tabletopCharacterPowerSourceId: number;
+    characterCount: number;
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+
+export interface TabletopSettingsDetail {
+    factions: TabletopFaction[];
+    powers: TabletopPower[];
+    userId: number | null;
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+
+export interface TabletopSettingsSave {
+    errorMessage: string | null;
+    detail: TabletopSettingsDetail | null;
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+
+export interface TabletopSettingsView {
+    detail: TabletopSettingsDetail | null;
 }
 
 
@@ -292,8 +612,8 @@ export interface TestClass {
  */
 
 export interface TestObj {
-    title: string;
-    description: string;
+    title: string | null;
+    description: string | null;
 }
 
 
@@ -304,7 +624,7 @@ export interface TestObj {
 
 export interface UserSettingsSubmitResult {
     successful: boolean;
-    errorMessage: string;
+    errorMessage: string | null;
 }
 
 
@@ -315,7 +635,7 @@ export interface UserSettingsSubmitResult {
 
 export interface UserSettingsSubmit {
     userId: number;
-    name: string;
+    name: string | null;
 }
 
 
@@ -326,8 +646,8 @@ export interface UserSettingsSubmit {
 
 export interface UserSettings {
     userId: number;
-    name: string;
-    avatar: string;
+    name: string | null;
+    avatar: string | null;
 }
 
 
@@ -338,8 +658,8 @@ export interface UserSettings {
 
 export interface UserSummary {
     userId: number;
-    name: string;
-    avatar: string;
+    name: string | null;
+    avatar: string | null;
 }
 
 

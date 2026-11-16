@@ -66,7 +66,7 @@ export class AppComponent implements OnInit {
     this.generalSvc.getChatFolderRoot(model).subscribe({
       next: result => {
         this.users = result.userIds;
-        this.folder = result.rootChatFolder;
+        this.folder = result.rootChatFolder!;
         this.currentPanelMode = this.sidePanelModes.List;
         this.sidebarLoaded = true;
         this.cdr.detectChanges();
@@ -111,7 +111,7 @@ export class AppComponent implements OnInit {
     this.currentPanelMode = this.sidePanelModes.CreateChat;
   }
 
-  openFolder(id: number) {
+  openFolder(id: number | null) {
 
     if (this.confirming === false) {
       this.confirming = true;
@@ -139,11 +139,11 @@ export class AppComponent implements OnInit {
     }
   }
 
-  openChat(id: number) {
+  openChat(id: number | null) {
     if (this.confirming === false) {
       this.confirming = true;
       const submit: Models.GetChatSubmit = {
-        chatId: id,
+        chatId: id ?? 0,
         userId: this.activeUserId,
         pageNumber: 0
       };
@@ -195,7 +195,7 @@ export class AppComponent implements OnInit {
           this.close();
           this.cdr.detectChanges();
           this.confirming = false;
-          this.openFolder(result.parentChatFolderId);
+          this.openFolder(result.parentChatFolderId!);
         },
         error: error => {
           this.confirming = false;

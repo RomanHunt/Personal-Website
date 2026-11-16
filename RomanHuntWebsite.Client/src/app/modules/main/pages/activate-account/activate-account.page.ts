@@ -12,7 +12,7 @@ export class ActivateAccountPage implements OnInit {
   loaded = false;
   token: string | null = null;
   confirming = false;
-  responseMsg?: string;
+  responseMsg: string | null = null;
   private cdr = inject(ChangeDetectorRef); 
 
 

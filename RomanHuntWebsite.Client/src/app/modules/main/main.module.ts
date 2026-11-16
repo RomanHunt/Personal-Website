@@ -9,6 +9,9 @@ import { ResetPasswordPage } from '../main/pages/reset-password/reset-password.p
 import { UserSettingsPage } from '../main/pages/user-settings/user-settings.page';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ActivateAccountPage } from '../main/pages/activate-account/activate-account.page';
+import { CrewLoungePage } from '../main/pages/crew-lounge/crew-lounge.page';
+import { TabletopSettingsPage } from '../main/pages/tabletop-settings/tabletop-settings.page';
+
 
 const MODULE_ROUTES: Routes = [
   {
@@ -34,6 +37,12 @@ const MODULE_ROUTES: Routes = [
   },
   {
     path: 'activate-account', component: ActivateAccountPage
+  },
+  {
+    path: 'crew-lounge', component: CrewLoungePage,
+  },
+  {
+    path: 'crew-lounge/tabletop-settings', component: TabletopSettingsPage,
   }
 ];
 
@@ -45,7 +54,9 @@ const MODULE_ROUTES: Routes = [
     ResumePage,
     ResetPasswordPage,
     UserSettingsPage,
-    ActivateAccountPage
+    ActivateAccountPage,
+    CrewLoungePage,
+    TabletopSettingsPage
   ],
   imports: [
     CommonModule,
@@ -59,7 +70,9 @@ const MODULE_ROUTES: Routes = [
     ResumePage,
     ResetPasswordPage,
     UserSettingsPage,
-    ActivateAccountPage
+    ActivateAccountPage,
+    CrewLoungePage,
+    TabletopSettingsPage
   ]
 })
 export class MainModule { }

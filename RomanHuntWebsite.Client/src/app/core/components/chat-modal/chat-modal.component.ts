@@ -70,6 +70,7 @@ export class ChatModalComponent implements OnInit {
 
     this.currentPage = 0;
     this.messages = chat.messages;
+
     this.totalMessages = chat.totalMessages;
     this.checkScreenSize();
     this.opened = true;

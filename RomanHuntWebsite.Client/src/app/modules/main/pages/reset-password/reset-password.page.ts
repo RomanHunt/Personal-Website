@@ -15,7 +15,7 @@ export class ResetPasswordPage implements OnInit {
   model!: UntypedFormGroup;
   token: string | null = null;
   confirming = false;
-  responseMsg?: string;
+  responseMsg: string | null = null;
   private cdr = inject(ChangeDetectorRef); 
   hidePassword = signal(true);
 
@@ -51,7 +51,7 @@ export class ResetPasswordPage implements OnInit {
     }
 
     this.confirming = true;
-    this.responseMsg = undefined;
+    this.responseMsg = null;
     const form: Models.ChangePasswordSubmit = {
       password: this.f.password.value,
       token: this.token!

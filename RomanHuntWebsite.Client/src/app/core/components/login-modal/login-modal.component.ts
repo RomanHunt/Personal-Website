@@ -15,8 +15,8 @@ export class LoginModalComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef); 
   confirming = false;
   model!: UntypedFormGroup;
-  errorMsg?: string;
-  emailMsg?: string;
+  errorMsg: string | null = null;
+  emailMsg: string | null = null;
   emailModel!: UntypedFormGroup;
   hidePassword = signal(true);
   private router = inject(Router)
@@ -41,8 +41,8 @@ export class LoginModalComponent implements OnInit {
   }
 
   close() {
-    this.errorMsg = undefined;
-    this.emailMsg = undefined;
+    this.errorMsg = null;
+    this.emailMsg = null;
     this.dialog.nativeElement.close();
     this.model.reset(); // Optional: clears form fields when closing out
     this.emailModel.reset();
@@ -98,7 +98,7 @@ export class LoginModalComponent implements OnInit {
   }
 
   sendEmail(form: Models.AccountEmailSubmit) {
-    this.emailMsg = undefined;
+    this.emailMsg = null;
     this.generalSvc.sendUserEmail(form).subscribe({
       next: result => {
         this.emailMsg = result.responseMessage;
@@ -114,7 +114,7 @@ export class LoginModalComponent implements OnInit {
   
   submitRequest() {
     this.confirming = true;
-    this.errorMsg = undefined;
+    this.errorMsg = null;
     const form: Models.LoginSubmit = {
       password: this.f.password.value,
       userName: this.f.userName.value
@@ -128,7 +128,7 @@ export class LoginModalComponent implements OnInit {
           this.cdr.detectChanges();
         }
         else {
-          this.authService.setSession(result.userId, result.userName);
+          this.authService.setSession(result.userId ?? "0", result.userName ?? "");
           this.close();
           this.router.navigate(['/home']);
         }

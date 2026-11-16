@@ -20,6 +20,11 @@ namespace RomanHuntWebsite.Server.Data
         public DbSet<ChatFolderPermission> ChatFolderPermissions { get; set; }
         public DbSet<ChatMessage> ChatMessages { get; set; }
         public DbSet<ChatPermission> ChatPermissions { get; set; }
+        public DbSet<TabletopPower> TabletopPowers { get; set; }
+        public DbSet<TabletopFaction> TabletopFactions { get; set; }
+        public DbSet<TabletopCharacter> TabletopCharacters { get; set; }
+        public DbSet<TabletopCharacterPower> TabletopCharacterPowers { get; set; }
+        public DbSet<TabletopCharacterFaction> TabletopCharacterFactions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -35,6 +40,37 @@ namespace RomanHuntWebsite.Server.Data
                 .WithMany(u => u.PasswordResetTokens)
                 .HasForeignKey(t => t.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<TabletopPower>()
+                .HasOne(t => t.User)
+                .WithMany(u => u.TabletopPowers)
+                .HasForeignKey(t => t.CreatedBy)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<TabletopFaction>()
+                .HasOne(t => t.User)
+                .WithMany(u => u.TabletopFactions)
+                .HasForeignKey(t => t.CreatedBy)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<TabletopCharacter>()
+                .HasOne(t => t.UserCreatedBy)
+                .WithMany(u => u.TabletopCharacterCreates)
+                .HasForeignKey(t => t.CreatedBy)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<TabletopCharacter>()
+                .HasOne(t => t.UserPlayer)
+                .WithMany(u => u.TabletopCharacterPlayers)
+                .HasForeignKey(t => t.PlayerId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<TabletopCharacter>()
+                .HasOne(t => t.UserUpdatedBy)
+                .WithMany(u => u.TabletopCharacterUpdates)
+                .HasForeignKey(t => t.UpdatedBy)
+                .OnDelete(DeleteBehavior.Cascade);
+
 
             // Converter to ensure DateTime is always treated as UTC when read from DB
             var utcConverter = new ValueConverter<DateTime, DateTime>(
