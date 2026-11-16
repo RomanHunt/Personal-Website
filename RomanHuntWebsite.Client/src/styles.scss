@@ -644,12 +644,32 @@ html, body {
   //overflow-x: hidden;
   scrollbar-gutter: stable;
 }
-
+/*
 .powers-scroll-container {
   scrollbar-gutter: stable;
   max-height: calc(100vh - 280px);
   height: calc(100vh - 280px);
 }
+ */
+
+.powers-scroll-container {
+  height: calc(100vh - 235px);
+  max-height: calc(100vh - 235px);
+  overflow: auto;
+  position: relative;
+}
+
+.powers-header {
+  background-color: $primary-bg;
+  z-index: 10;
+  width: max-content; /* Ensures the sticky header background covers the full scrolled width */
+  min-width: 100%;
+}
+
+  .powers-header > div {
+    background-color: $primary-bg;
+    border-bottom: solid 2px $primary-text;
+  }
 
 .tabletop-settings-tab {
   cursor: pointer;

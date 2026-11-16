@@ -24,7 +24,7 @@
             No factions have been created yet.
           </div>
 
-          <div *ngIf="factions.length > 0" class="row mx-3">
+          <div *ngIf="factions.length > 0" class="row mx-3 bottom-border">
             <div class="col-lg-4 text-center fw-bold">
               Faction Name
             </div>
@@ -71,32 +71,30 @@
         <button class="user-menu-button mx-3 px-2 py-1" type="submit" [disabled]="model.invalid || confirming || !activeUserId || !model.dirty">Save</button>
         <button class="user-menu-button px-2 py-1" type="button" [disabled]="!activeUserId" (click)="createPower()">New Power</button>
       </div>
-      <div class="mt-5 overflow-auto">
+      <div class="mt-5">
         <div formArrayName="powers">
           <div *ngIf="powers.length === 0" class="text-center mt-3 fst-italic">
             No powers have been created yet.
           </div>
-          <div *ngIf="powers.length > 0" class="row mx-3 flex-nowrap">
-            <div class="col-lg-4 text-center fw-bold">
-              Power Name
-            </div>
-            <div class="col-lg-7 text-center fw-bold">
-              Power Description
-            </div>
-            <div class="col-lg-4 text-center fw-bold">
-              Active Effect
-            </div>
-            <div class="col-lg-4 text-center fw-bold">
-              Passive Effect
+          <div *ngIf="powers.length > 0" class="powers-scroll-container">
+            <div class="row mx-3 flex-nowrap sticky-top powers-header py-0">
+              <div class="col-lg-4 text-center fw-bold">
+                Power Name
+              </div>
+              <div class="col-lg-7 text-center fw-bold">
+                Power Description
+              </div>
+              <div class="col-lg-4 text-center fw-bold">
+                Active Effect
+              </div>
+              <div class="col-lg-4 text-center fw-bold">
+                Passive Effect
+              </div>
+              <div class="col-lg-1 text-center fw-bold">
+                # Characters
+              </div>
             </div>
 
-
-            <div class="col-lg-1 text-center fw-bold">
-              # Characters
-            </div>
-          </div>
-
-          <div class="powers-scroll-container">
             <div *ngFor="let power of fp; let i = index"
                  [formGroupName]="i">
               <div class="row mx-3 mt-2 flex-nowrap">
@@ -133,7 +131,11 @@
                 </div>
               </div>
             </div>
+
+
+
           </div>
+
         </div>
       </div>
     </div>
