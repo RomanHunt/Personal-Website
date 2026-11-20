@@ -103,9 +103,12 @@ export class GeneralService {
       this.apiBaseUrl + '/General/SaveTabletopCharacterDetail', detail);
   }
 
-  getTabletopCharacter(characterId: number): Observable<General.TabletopCharacterView> {
-    return this.http.get<General.TabletopCharacterView>(
-      this.apiBaseUrl + '/General/TabletopCharacterView/' + characterId);
+  getTabletopCharacter(characterId: number | null): Observable<General.TabletopCharacterView> {
+    const url = characterId === null
+      ? this.apiBaseUrl + '/General/TabletopCharacterView'
+      : this.apiBaseUrl + '/General/TabletopCharacterView/' + characterId;
+
+    return this.http.get<General.TabletopCharacterView>(url);
   }
 
   getTabletopSettings(): Observable<General.TabletopSettingsView> {

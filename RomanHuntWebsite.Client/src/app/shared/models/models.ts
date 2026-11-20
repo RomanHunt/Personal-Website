@@ -313,6 +313,9 @@ export interface TabletopCharacterDetail {
     physicalPool: number;
     mentalPool: number;
     socialPool: number;
+    physicalPoolMax: number;
+    mentalPoolMax: number;
+    socialPoolMax: number;
     templates: string[];
     archetypes: string[];
     positivePhysicalTraits: string[];
@@ -405,6 +408,7 @@ export interface TabletopCharacterListQuery {
 
 export interface TabletopCharacterList {
     characters: TabletopCharacterSummary[];
+    totalCharacters: number;
 }
 
 
@@ -553,9 +557,11 @@ export interface TabletopPower {
     description: string | null;
     passiveEffect: string | null;
     activeEffect: string | null;
+    freeEffect: string | null;
     tabletopCharacterCategoryId: number;
     tabletopCharacterPowerSourceId: number;
     characterCount: number;
+    tier: number;
 }
 
 

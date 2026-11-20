@@ -63,7 +63,7 @@ namespace RomanHuntWebsite.Server.Data
                 .HasOne(t => t.UserPlayer)
                 .WithMany(u => u.TabletopCharacterPlayers)
                 .HasForeignKey(t => t.PlayerId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.SetNull);
 
             modelBuilder.Entity<TabletopCharacter>()
                 .HasOne(t => t.UserUpdatedBy)

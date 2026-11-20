@@ -119,6 +119,7 @@ namespace RomanHuntWebsite.Server.Controllers.Api
             return await _baseManager.SaveTabletopCharacterDetailAsync(detail);
         }
 
+        [HttpGet("[action]")]
         [HttpGet("[action]/{characterId}")]
         public async Task<TabletopCharacterView> TabletopCharacterView(int? characterId)
         {

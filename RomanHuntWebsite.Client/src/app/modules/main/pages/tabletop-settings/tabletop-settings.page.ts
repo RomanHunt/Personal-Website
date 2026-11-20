@@ -37,6 +37,60 @@ export class TabletopSettingsPage implements OnInit {
 
   activeTab: number;
 
+  filteredSourceId: number;
+  filteredTier: number;
+
+  categoryOptions: Models.KeyValue[] = [
+    { id: Models.TabletopCharacterCategory.Mental, name: "Mental" },
+    { id: Models.TabletopCharacterCategory.Physical, name: "Physical" },
+    { id: Models.TabletopCharacterCategory.Social, name: "Social" },
+  ];
+
+  powerSourceOptions: Models.KeyValue[] =[
+      { id: Models.TabletopCharacterPowerSource.Amber, name: "Amber" },
+      { id: Models.TabletopCharacterPowerSource.Amethyst, name: "Amethyst" },
+      { id: Models.TabletopCharacterPowerSource.Andarra, name: "Andarra" },
+      { id: Models.TabletopCharacterPowerSource.Arcane, name: "Arcane" },
+      { id: Models.TabletopCharacterPowerSource.Diamond, name: "Diamond" },
+      { id: Models.TabletopCharacterPowerSource.Emerald, name: "Emerald" },
+      { id: Models.TabletopCharacterPowerSource.Mundane, name: "Mundane" },
+      { id: Models.TabletopCharacterPowerSource.Other, name: "Other" },
+      { id: Models.TabletopCharacterPowerSource.Ruby, name: "Ruby" },
+      { id: Models.TabletopCharacterPowerSource.Sapphire, name: "Sapphire" },
+      { id: Models.TabletopCharacterPowerSource.Spirit, name: "Spirit" },
+      { id: Models.TabletopCharacterPowerSource.Thelemics, name: "Thelemics" },
+    ];
+
+  powerSourceFilterOptions: Models.KeyValue[] = [
+    { id: -1, name: "All" },
+    { id: Models.TabletopCharacterPowerSource.Amber, name: "Amber" },
+    { id: Models.TabletopCharacterPowerSource.Amethyst, name: "Amethyst" },
+    { id: Models.TabletopCharacterPowerSource.Andarra, name: "Andarra" },
+    { id: Models.TabletopCharacterPowerSource.Arcane, name: "Arcane" },
+    { id: Models.TabletopCharacterPowerSource.Diamond, name: "Diamond" },
+    { id: Models.TabletopCharacterPowerSource.Emerald, name: "Emerald" },
+    { id: Models.TabletopCharacterPowerSource.Mundane, name: "Mundane" },
+    { id: Models.TabletopCharacterPowerSource.Other, name: "Other" },
+    { id: Models.TabletopCharacterPowerSource.Ruby, name: "Ruby" },
+    { id: Models.TabletopCharacterPowerSource.Sapphire, name: "Sapphire" },
+    { id: Models.TabletopCharacterPowerSource.Spirit, name: "Spirit" },
+    { id: Models.TabletopCharacterPowerSource.Thelemics, name: "Thelemics" },
+  ];
+
+  tierFilterOptions: Models.KeyValue[] = [
+    { id: 0, name: "All Tiers" },
+    { id: 1, name: "Tier 1" },
+    { id: 2, name: "Tier 2" },
+    { id: 3, name: "Tier 3" },
+    { id: 4, name: "Tier 4" },
+    { id: 5, name: "Tier 5" },
+    { id: 6, name: "Tier 6" },
+    { id: 7, name: "Tier 7" },
+    { id: 8, name: "Tier 8" },
+    { id: 9, name: "Tier 9" },
+  ];
+
+
   constructor(private route: ActivatedRoute, private generalSvc: GeneralService, private fb: UntypedFormBuilder,
     private authService: AuthService) {
     this.userSession$ = authService.currentUserValue;
@@ -53,6 +107,9 @@ export class TabletopSettingsPage implements OnInit {
         this.loadDetail(result.detail!);
         this.activeTab = 1;
         this.confirming = false;
+        this.filteredSourceId = -1;
+        this.filteredTier = 0;
+
         this.loaded = true;
         this.cdr.detectChanges();
       },
@@ -69,7 +126,17 @@ export class TabletopSettingsPage implements OnInit {
   get ff() { return (this.f.factions as UntypedFormArray).controls; }
   get fp() { return (this.f.powers as UntypedFormArray).controls; }
 
+  onPowerSourceFilter(event: Event) {
+    const selectElement = event.target as HTMLSelectElement;
+    const selectedValue = selectElement.value;
+    this.filteredSourceId = Number(selectedValue);
+  }
 
+  onPowerTierFilter(event: Event) {
+    const selectElement = event.target as HTMLSelectElement;
+    const selectedValue = selectElement.value;
+    this.filteredTier = Number(selectedValue);
+  }
 
   loadDetail(detail: Models.TabletopSettingsDetail) {
     this.model.patchValue(detail);
@@ -113,6 +180,8 @@ export class TabletopSettingsPage implements OnInit {
       ]],
       description: [item?.description],
       passiveEffect: [item?.passiveEffect],
+      freeEffect: [item?.freeEffect],
+      tier: [item?.tier],
       activeEffect: [item?.activeEffect],
       tabletopCharacterCategoryId: [item?.tabletopCharacterCategoryId],
       tabletopCharacterPowerSourceId: [item?.tabletopCharacterPowerSourceId],
@@ -132,6 +201,8 @@ export class TabletopSettingsPage implements OnInit {
       activeEffect: null,
       id: null,
       passiveEffect: null,
+      freeEffect: null,
+      tier: 1,
       name: null,
       tabletopCharacterCategoryId: 0,
       tabletopCharacterPowerSourceId: 0,

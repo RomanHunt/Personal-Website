@@ -663,7 +663,7 @@ html, body {
   background-color: $primary-bg;
   z-index: 10;
   width: max-content; /* Ensures the sticky header background covers the full scrolled width */
-  min-width: 100%;
+  min-width: 100%; 
 }
 
   .powers-header > div {
@@ -680,6 +680,36 @@ html, body {
     //  font-weight: bold;
     color: white;
   }
+
+.col-name {
+  width: 240px;
+  flex-shrink: 0;
+  padding: 0 8px;
+}
+
+.col-desc {
+  min-width: 750px;
+  flex-shrink: 0;
+  padding: 0 8px;
+  flex-grow: 1;
+}
+
+.col-count {
+  width: 130px;
+  flex-shrink: 0;
+  padding: 0 8px;
+}
+
+.select-arrow {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none; // Lets clicks pass through to the <select>
+  font-size: 0.8rem;
+  color: inherit;
+}
+
 
 // --- Desktop & Mobile Display Toggling ---
 

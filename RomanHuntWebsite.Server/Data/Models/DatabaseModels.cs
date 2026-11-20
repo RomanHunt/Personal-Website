@@ -180,6 +180,9 @@ namespace RomanHuntWebsite.Server.Data.Models
         public int PhysicalPool { get; set; }
         public int MentalPool { get; set; }
         public int SocialPool { get; set; }
+        public int PhysicalPoolMax { get; set; }
+        public int MentalPoolMax { get; set; }
+        public int SocialPoolMax { get; set; }
         public int? PlayerId { get; set; }
         public string? Templates { get; set; }
         public string? Archetypes { get; set; }
@@ -229,6 +232,7 @@ namespace RomanHuntWebsite.Server.Data.Models
         public string Name { get; set; } = String.Empty;
         public string? Description { get; set; }
         public string? PassiveEffect { get; set; }
+        public string? FreeEffect { get; set; }
         public string? ActiveEffect { get; set; }
         public bool IsActive { get; set; } = true;
         public DateTime DateCreated { get; set; } = DateTime.UtcNow;
@@ -236,6 +240,7 @@ namespace RomanHuntWebsite.Server.Data.Models
         public User User { get; set; } = null!;
         public int TabletopCharacterCategoryId { get; set; }
         public int TabletopCharacterPowerSourceId { get; set; }
+        public int Tier { get; set; }
         public ICollection<TabletopCharacterPower> TabletopCharacterPowers { get; set; } = new List<TabletopCharacterPower>();
     }
 

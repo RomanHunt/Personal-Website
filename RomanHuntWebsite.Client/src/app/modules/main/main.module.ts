@@ -7,11 +7,12 @@ import { HomePage } from '../main/pages/home/home.page';
 import { ResumePage } from '../main/pages/resume/resume.page';
 import { ResetPasswordPage } from '../main/pages/reset-password/reset-password.page';
 import { UserSettingsPage } from '../main/pages/user-settings/user-settings.page';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ActivateAccountPage } from '../main/pages/activate-account/activate-account.page';
 import { CrewLoungePage } from '../main/pages/crew-lounge/crew-lounge.page';
 import { TabletopSettingsPage } from '../main/pages/tabletop-settings/tabletop-settings.page';
-
+import { TabletopCharacterListPage } from '../main/pages/tabletop-character-list/tabletop-character-list.page';
+import { TabletopCharacterPage } from '../main/pages/tabletop-character/tabletop-character.page';
 
 const MODULE_ROUTES: Routes = [
   {
@@ -43,6 +44,12 @@ const MODULE_ROUTES: Routes = [
   },
   {
     path: 'crew-lounge/tabletop-settings', component: TabletopSettingsPage,
+  },
+  {
+    path: 'crew-lounge/tabletop-characters', component: TabletopCharacterListPage,
+  },
+  {
+    path: 'crew-lounge/tabletop-characters/:characterId', component: TabletopCharacterPage,
   }
 ];
 
@@ -56,12 +63,15 @@ const MODULE_ROUTES: Routes = [
     UserSettingsPage,
     ActivateAccountPage,
     CrewLoungePage,
-    TabletopSettingsPage
+    TabletopSettingsPage,
+    TabletopCharacterListPage,
+    TabletopCharacterPage
   ],
   imports: [
     CommonModule,
     RouterModule.forChild(MODULE_ROUTES),
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    FormsModule
   ],
   exports: [
     AboutPage,
@@ -72,7 +82,9 @@ const MODULE_ROUTES: Routes = [
     UserSettingsPage,
     ActivateAccountPage,
     CrewLoungePage,
-    TabletopSettingsPage
+    TabletopSettingsPage,
+    TabletopCharacterListPage,
+    TabletopCharacterPage
   ]
 })
 export class MainModule { }

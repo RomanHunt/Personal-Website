@@ -283,6 +283,7 @@ namespace RomanHuntWebsite.Server.General
     public class TabletopCharacterList
     {
         public List<TabletopCharacterSummary> Characters { get; set; }
+        public int TotalCharacters { get; set; }
 
         public TabletopCharacterList()
         {
@@ -366,6 +367,9 @@ namespace RomanHuntWebsite.Server.General
         public int PhysicalPool { get; set; }
         public int MentalPool { get; set; }
         public int SocialPool { get; set; }
+        public int PhysicalPoolMax { get; set; }
+        public int MentalPoolMax { get; set; }
+        public int SocialPoolMax { get; set; }
         public List<string> Templates { get; set; }
         public List<string> Archetypes { get; set; }
         public List<string> PositivePhysicalTraits { get; set; }
@@ -378,7 +382,7 @@ namespace RomanHuntWebsite.Server.General
         public List<int> FactionIds { get; set; }
         public int Inspiration { get; set; }
         public List<TabletopCharacterItem> Items { get; set; }
-        public List<General.KeyValue> SpecialPools { get; set; }
+        public List<General.TabletopCharacterSpecialPool> SpecialPools { get; set; }
         public List<TabletopCharacterSkill> PhysicalSkills { get; set; }
         public List<TabletopCharacterSkill> MentalSkills { get; set; }
         public List<TabletopCharacterSkill> SocialSkills { get; set; }
@@ -406,7 +410,7 @@ namespace RomanHuntWebsite.Server.General
             this.MentalSkills = new List<TabletopCharacterSkill>();
             this.SocialSkills = new List<TabletopCharacterSkill>();
             this.Items = new List<TabletopCharacterItem>();
-            this.SpecialPools = new List<KeyValue>();
+            this.SpecialPools = new List<TabletopCharacterSpecialPool>();
             this.Templates = new List<string>();
             this.NegativeMentalTraits = new List<string>();
             this.NegativePhysicalTraits = new List<string>();
@@ -423,13 +427,22 @@ namespace RomanHuntWebsite.Server.General
 
     public class TabletopCharacterSpecialPoolWrapper
     {
-        public List<General.KeyValue> Pools { get; set; }
+        public List<General.TabletopCharacterSpecialPool> Pools { get; set; }
 
         public TabletopCharacterSpecialPoolWrapper()
         {
-            this.Pools = new List<General.KeyValue>();
+            this.Pools = new List<General.TabletopCharacterSpecialPool>();
         }
     }
+
+    public class TabletopCharacterSpecialPool
+    {
+        public string? Name { get; set; }
+        public int TypeId { get; set; }
+        public int CurrentValue { get; set; }
+        public int MaxValue { get; set; }
+    }
+
 
     [ExportTsInterface]
     public class TabletopCharacterItem
@@ -530,9 +543,11 @@ namespace RomanHuntWebsite.Server.General
         public string? Description { get; set; }
         public string? PassiveEffect { get; set; }
         public string? ActiveEffect { get; set; }
+        public string? FreeEffect { get; set; }
         public int TabletopCharacterCategoryId { get; set; }
         public int TabletopCharacterPowerSourceId { get; set; }
         public int CharacterCount { get; set; }
+        public int Tier { get; set; }
     }
 
     [ExportTsInterface]

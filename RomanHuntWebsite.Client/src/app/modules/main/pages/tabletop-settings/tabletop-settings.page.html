@@ -4,9 +4,10 @@
 <div *ngIf="loaded" class="hero-section flex-grow-1" style="overflow-y: hidden">
   <form [formGroup]="model" class="k-form vexpand-wrapper bottom-padding h-100 d-flex flex-column primary-text" (ngSubmit)="onSubmit()" #formRef="ngForm">
     <div class="d-flex mt-3 mb-2 justify-content-center">
-      <div class="tabletop-settings-tab" (click)="setActiveTab(tabs.factions)">Factions</div>
+      <div class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.factions" (click)="setActiveTab(tabs.factions)">Factions</div>
       <div class="mx-3">|</div>
-      <div class="tabletop-settings-tab" (click)="setActiveTab(tabs.powers)">Powers</div>
+      <div class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.powers"
+           (click)="setActiveTab(tabs.powers)">Powers</div>
     </div>
     <div *ngIf="errorMessage" class="text-center m-3 fst-italic">
       {{errorMessage}}
@@ -24,23 +25,23 @@
             No factions have been created yet.
           </div>
 
-          <div *ngIf="factions.length > 0" class="row mx-3 bottom-border">
-            <div class="col-lg-4 text-center fw-bold">
-              Faction Name
+          <div *ngIf="factions.length > 0" class="powers-scroll-container">
+            <div class="d-flex mx-3 flex-nowrap sticky-top powers-header py-0">
+              <div class="col-name text-center fw-bold">
+                 Name
+              </div>
+              <div class="col-desc text-center fw-bold">
+                Faction Description
+              </div>
+              <div class="col-count text-center fw-bold">
+                # Characters
+              </div>
             </div>
-            <div class="col-lg-7 text-center fw-bold">
-              Faction Description
-            </div>
-            <div class="col-lg-1 text-center fw-bold">
-              # Characters
-            </div>
-          </div>
 
-          <div class="factions-scroll-container"> 
             <div *ngFor="let faction of ff; let i = index"
                  [formGroupName]="i">
-              <div class="row mx-3 mt-2">
-                <div class="col-lg-4 d-flex align-items-center">
+              <div class="d-flex mx-3 mt-2 flex-nowrap">
+                <div class="col-name d-flex align-items-center">
                   <input class="user-input w-100" id="name"
                          type="text"
                          formControlName="name"
@@ -48,11 +49,11 @@
                          placeholder="Enter Name"
                          required>
                 </div>
-                <div class="col-lg-7">
+                <div class="col-desc">
                   <textarea class="user-input w-100" formControlName="description" rows="4" [readonly]="!activeUserId"
                             placeholder="Enter Description" id="description"></textarea>
                 </div>
-                <div class="col-lg-1 text-center d-flex align-items-center">
+                <div class="col-count text-center d-flex align-items-center">
                   <span class="me-3">
                     {{faction.value.characterCount}}
                   </span>
@@ -67,9 +68,21 @@
     </div>
     <div *ngIf="activeTab === tabs.powers" class="flex-grow-1">
       <h3 class="text-white text-center">Powers</h3>
-      <div class="mt-2">
+      <div class="mt-2 d-flex align-items-center">
         <button class="user-menu-button mx-3 px-2 py-1" type="submit" [disabled]="model.invalid || confirming || !activeUserId || !model.dirty">Save</button>
         <button class="user-menu-button px-2 py-1" type="button" [disabled]="!activeUserId" (click)="createPower()">New Power</button>
+        <span class="mx-2">Filter by Source</span>
+        <select (change)="onPowerSourceFilter($event)">
+          <option *ngFor="let source of powerSourceFilterOptions" [value]="source.id">
+            {{ source.name }}
+          </option>
+        </select>
+        <span class="mx-2">Filter by Tier</span>
+        <select (change)="onPowerTierFilter($event)">
+          <option *ngFor="let tier of tierFilterOptions" [value]="tier.id">
+            {{ tier.name }}
+          </option>
+        </select>
       </div>
       <div class="mt-5">
         <div formArrayName="powers">
@@ -77,28 +90,41 @@
             No powers have been created yet.
           </div>
           <div *ngIf="powers.length > 0" class="powers-scroll-container">
-            <div class="row mx-3 flex-nowrap sticky-top powers-header py-0">
-              <div class="col-lg-4 text-center fw-bold">
+            <div class="d-flex mx-3 flex-nowrap sticky-top powers-header py-0">
+              <div class="col-name text-center fw-bold">
                 Power Name
               </div>
-              <div class="col-lg-7 text-center fw-bold">
+              <div class="col-desc text-center fw-bold">
                 Power Description
               </div>
-              <div class="col-lg-4 text-center fw-bold">
+              <div class="col-desc text-center fw-bold">
                 Active Effect
               </div>
-              <div class="col-lg-4 text-center fw-bold">
+              <div class="col-desc text-center fw-bold">
+                No Cost Effect
+              </div>
+              <div class="col-desc text-center fw-bold">
                 Passive Effect
               </div>
-              <div class="col-lg-1 text-center fw-bold">
+              <div class="col-count text-center fw-bold">
+                Tier
+              </div>
+              <div class="col-name text-center fw-bold">
+                Category
+              </div>
+              <div class="col-name text-center fw-bold">
+                Source
+              </div>
+              <div class="col-count text-center fw-bold">
                 # Characters
               </div>
             </div>
 
             <div *ngFor="let power of fp; let i = index"
                  [formGroupName]="i">
-              <div class="row mx-3 mt-2 flex-nowrap">
-                <div class="col-lg-4 d-flex align-items-center">
+              <div *ngIf="(filteredSourceId === power.value.tabletopCharacterPowerSourceId || filteredSourceId === -1) && (filteredTier === power.value.tier || filteredTier === 0)"
+                   class="d-flex mx-3 mt-2 flex-nowrap">
+                <div class="col-name d-flex align-items-center">
                   <input class="user-input w-100" id="name"
                          type="text"
                          formControlName="name"
@@ -106,23 +132,54 @@
                          placeholder="Enter Name"
                          required>
                 </div>
-                <div class="col-lg-7">
+                <div class="col-desc">
                   <textarea class="user-input w-100" formControlName="description" rows="4" [readonly]="!activeUserId"
                             placeholder="Enter Description" id="description"></textarea>
                 </div>
 
-                <div class="col-lg-4">
+                <div class="col-desc">
                   <textarea class="user-input w-100" formControlName="activeEffect" rows="4" [readonly]="!activeUserId"
                             placeholder="Enter Active Effect" id="activeEffect"></textarea>
                 </div>
-                <div class="col-lg-4">
+                <div class="col-desc">
+                  <textarea class="user-input w-100" formControlName="freeEffect" rows="4" [readonly]="!activeUserId"
+                            placeholder="Enter No Cost Effect" id="freeEffect"></textarea>
+                </div>
+                <div class="col-desc">
                   <textarea class="user-input w-100" formControlName="passiveEffect" rows="4" [readonly]="!activeUserId"
                             placeholder="Enter Passive Effect" id="passiveEffect"></textarea>
                 </div>
+                <div class="col-count d-flex align-items-center justify-content-center">
+                  <input class="px-0 user-input" id="tier" style="width: 60px;"
+                         type="number" formControlName="tier" min="1" max="9"
+                         step="1"
+                         placeholder="1" required>
+                </div>
 
 
-
-                <div class="col-lg-1 text-center d-flex align-items-center">
+                <div class="col-name" style="position:relative;">
+                  <select class="form-select user-input pe-4 h-100" data-bs-theme="dark"
+                          [id]="'category-' + i"
+                          [attr.disabled]="!activeUserId ? true : null"
+                          formControlName="tabletopCharacterCategoryId">
+                    <option *ngFor="let category of categoryOptions" [ngValue]="category.id">
+                      {{ category.name }}
+                    </option>
+                  </select>
+                  <i class="fa-solid fa-chevron-down select-arrow"></i>
+                </div>
+                <div class="col-name" style="position:relative;">
+                  <select class="form-select user-input pe-4 h-100" data-bs-theme="dark"
+                          [id]="'category-' + i"
+                          [attr.disabled]="!activeUserId ? true : null"
+                          formControlName="tabletopCharacterPowerSourceId">
+                    <option *ngFor="let source of powerSourceOptions" [ngValue]="source.id">
+                      {{ source.name }}
+                    </option>
+                  </select>
+                  <i class="fa-solid fa-chevron-down select-arrow"></i>
+                </div>
+                <div class="col-count text-center d-flex align-items-center">
                   <span class="me-3">
                     {{power.value.characterCount}}
                   </span>
@@ -131,16 +188,11 @@
                 </div>
               </div>
             </div>
-
-
-
           </div>
-
         </div>
       </div>
     </div>
   </form>
-
 </div>
 
 

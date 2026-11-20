@@ -894,7 +894,7 @@ namespace RomanHuntWebsite.Server
                }
             };
 
-            mundanus.Species = mundanus.Species.OrderByDescending(o => o).ToList();
+            mundanus.Species = mundanus.Species.OrderBy(o => o).ToList();
             result.Add(mundanus);
 
             var chaos = new TabletopCharacterSpeciesCategory()
@@ -915,7 +915,7 @@ namespace RomanHuntWebsite.Server
                }
             };
 
-            chaos.Species = chaos.Species.OrderByDescending(o => o).ToList();
+            chaos.Species = chaos.Species.OrderBy(o => o).ToList();
             result.Add(chaos);
 
             var spirit = new TabletopCharacterSpeciesCategory()
@@ -931,7 +931,7 @@ namespace RomanHuntWebsite.Server
                }
             };
 
-            spirit.Species = spirit.Species.OrderByDescending(o => o).ToList();
+            spirit.Species = spirit.Species.OrderBy(o => o).ToList();
             result.Add(spirit);
 
             var zoeh = new TabletopCharacterSpeciesCategory()
@@ -965,7 +965,7 @@ namespace RomanHuntWebsite.Server
                }
             };
 
-            zoeh.Species = zoeh.Species.OrderByDescending(o => o).ToList();
+            zoeh.Species = zoeh.Species.OrderBy(o => o).ToList();
             result.Add(zoeh);
 
             return result;
@@ -974,6 +974,9 @@ namespace RomanHuntWebsite.Server
         public async Task<TabletopCharacterList> GetTabletopCharactersList(TabletopCharacterListQuery query)
         {
             int pageSize = 20;
+            int skipCount = query.PageNumber * pageSize;
+
+            var totalCharacters = await _dataContext.TabletopCharacters.CountAsync(o => o.IsActive);
 
             var queryable = _dataContext.TabletopCharacters.AsNoTracking(); // Avoid change tracking overhead
 
@@ -1001,7 +1004,7 @@ namespace RomanHuntWebsite.Server
 
             // 4. Pagination
             var items = await queryable
-                .Skip((query.PageNumber - 1) * pageSize)
+                .Skip(skipCount)
                 .Take(pageSize)
                 .Select(o => new TabletopCharacterSummary()
                 {
@@ -1027,7 +1030,8 @@ namespace RomanHuntWebsite.Server
 
             return new TabletopCharacterList() 
             {
-                Characters = items
+                Characters = items,
+                TotalCharacters = totalRecords,
             };
 
         }
@@ -1282,6 +1286,22 @@ namespace RomanHuntWebsite.Server
                     entity.SpecialPools = specialPoolsSer;
                     if (save == false) { save = true; }
                 }
+                if (detail.PhysicalPoolMax != entity.PhysicalPoolMax)
+                {
+                    entity.PhysicalPoolMax = detail.PhysicalPoolMax;
+                    if (save == false) { save = true; }
+                }
+                if (detail.MentalPoolMax != entity.MentalPoolMax)
+                {
+                    entity.MentalPoolMax = detail.MentalPoolMax;
+                    if (save == false) { save = true; }
+                }
+                if (detail.SocialPoolMax != entity.SocialPoolMax)
+                {
+                    entity.SocialPoolMax = detail.SocialPoolMax;
+                    if (save == false) { save = true; }
+                }
+
                 if (detail.Species != entity.Species)
                 {
                     entity.Species = detail.Species ?? string.Empty;
@@ -1478,6 +1498,9 @@ namespace RomanHuntWebsite.Server
                     SocialPointsPerLevel = characterQuery.Character.SocialPointsPerLevel,
                     SocialPool = characterQuery.Character.SocialPool,
                     SocialStressLethal = characterQuery.Character.SocialStressLethal,
+                    PhysicalPoolMax = characterQuery.Character.PhysicalPoolMax,
+                    MentalPoolMax = characterQuery.Character.MentalPoolMax,
+                    SocialPoolMax = characterQuery.Character.SocialPoolMax,
                     Species = characterQuery.Character.Species,
                     Wit = characterQuery.Character.Wit,
                     Willpower = characterQuery.Character.Willpower,
@@ -1633,13 +1656,17 @@ namespace RomanHuntWebsite.Server
                 }
             }
 
+            result.Detail = detail;
+
             var users = await _dataContext.Users
                 .Where(o => o.IsActive)
                 .Select(o => new General.KeyValue()
                 {
                     Id = o.Id,
                     Name = o.Username
-                }).ToListAsync();
+                })
+                .OrderBy(o => o.Name)                
+                .ToListAsync();
 
             result.Users = users;
 
@@ -1650,7 +1677,8 @@ namespace RomanHuntWebsite.Server
                     Id = o.Id,
                     Description = o.Notes,
                     Name = o.Name
-                }).ToListAsync();
+                }).OrderBy(o => o.Name)
+                .ToListAsync();
 
             result.Factions = factions;
             result.Species = GetTabletopSpecies();
@@ -1665,8 +1693,11 @@ namespace RomanHuntWebsite.Server
                     PassiveEffect = o.PassiveEffect,
                     Name = o.Name,
                     TabletopCharacterCategoryId = o.TabletopCharacterCategoryId,
-                    TabletopCharacterPowerSourceId = o.TabletopCharacterPowerSourceId
-                }).ToListAsync();
+                    TabletopCharacterPowerSourceId = o.TabletopCharacterPowerSourceId,
+                    Tier = o.Tier,
+                    FreeEffect = o.FreeEffect
+                }).OrderBy(o => o.TabletopCharacterPowerSourceId).ThenBy(o => o.Tier).ThenBy(o => o.Name)
+                .ToListAsync();
 
             result.Powers = powers;
             return result;
@@ -1683,7 +1714,8 @@ namespace RomanHuntWebsite.Server
                     Id = o.Id,
                     CharacterCount = o.TabletopCharacterFactions.Count(f => f.IsActive &&
                         f.TabletopFaction.IsActive && f.TabletopCharacter.IsActive)
-                }).ToListAsync();
+                }).OrderBy(o => o.Name)
+                .ToListAsync();
 
             var powers = await _dataContext.TabletopPowers
                 .Where(o => o.IsActive)
@@ -1692,13 +1724,16 @@ namespace RomanHuntWebsite.Server
                     Description = o.Description,
                     ActiveEffect = o.ActiveEffect,
                     PassiveEffect = o.PassiveEffect,
+                    FreeEffect = o.FreeEffect,
                     Name = o.Name,
                     Id = o.Id,
                     TabletopCharacterCategoryId = o.TabletopCharacterCategoryId,
                     TabletopCharacterPowerSourceId = o.TabletopCharacterPowerSourceId,
                     CharacterCount = o.TabletopCharacterPowers.Count(f => f.IsActive &&
-                        f.TabletopPower.IsActive && f.TabletopCharacter.IsActive)
-                }).ToListAsync();
+                        f.TabletopPower.IsActive && f.TabletopCharacter.IsActive),
+                    Tier = o.Tier
+                }).OrderBy(o => o.TabletopCharacterCategoryId).ThenBy(o => o.Tier).ThenBy(o => o.Name)
+                .ToListAsync();
 
             var detail = new TabletopSettingsDetail() 
             {
@@ -1749,6 +1784,10 @@ namespace RomanHuntWebsite.Server
                         {
                             o.Description = match.Description;
                         }
+                        if (match!.Tier != o.Tier)
+                        {
+                            o.Tier = match.Tier;
+                        }
                         if (match!.Name != o.Name)
                         {
                             o.Name = match.Name ?? string.Empty;
@@ -1756,6 +1795,10 @@ namespace RomanHuntWebsite.Server
                         if (match!.PassiveEffect != o.PassiveEffect)
                         {
                             o.PassiveEffect = match.PassiveEffect;
+                        }
+                        if (match!.FreeEffect != o.FreeEffect)
+                        {
+                            o.FreeEffect = match.FreeEffect;
                         }
                         if (match!.TabletopCharacterCategoryId != o.TabletopCharacterCategoryId)
                         {
@@ -1778,9 +1821,11 @@ namespace RomanHuntWebsite.Server
                         IsActive = true,
                         Name = power.Name ?? string.Empty,
                         PassiveEffect = power.PassiveEffect,
+                        FreeEffect = power.FreeEffect,
                         TabletopCharacterCategoryId = power.TabletopCharacterCategoryId,
                         TabletopCharacterPowerSourceId = power.TabletopCharacterPowerSourceId,
-                        CreatedBy = detail.UserId ?? 0
+                        CreatedBy = detail.UserId ?? 0,
+                        Tier = power.Tier
                     };
 
                     _dataContext.TabletopPowers.Add(newEntity);

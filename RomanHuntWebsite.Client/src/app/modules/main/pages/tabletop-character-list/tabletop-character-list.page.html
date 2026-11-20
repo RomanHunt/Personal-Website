@@ -1,0 +1,135 @@
+<div *ngIf="!loaded" class="justify-content-center align-items-center h-100 d-flex">
+  <div class="spinner"></div>
+</div>
+<div *ngIf="loaded" class="hero-section flex-grow-1" style="overflow-y: hidden">
+  <div *ngIf="errorMessage" class="text-center m-3 fst-italic">
+    {{errorMessage}}
+  </div>
+  <div class="flex-grow-1">
+    <div class="mt-3 mx-3">
+      <button class="user-menu-button px-2 py-1" type="button" [disabled]="!activeUserId" (click)="createCharacter()">New Character</button>
+    </div>
+    <div class="mt-5">
+      <div *ngIf="characters.length === 0" class="text-center mt-3 fst-italic primary-text">
+        No characters have been created yet.
+      </div>
+      <div *ngIf="characters.length > 0" class="powers-scroll-container">
+        <div class="d-flex mx-3 flex-nowrap sticky-top powers-header py-0">
+          <div class="col-name text-center fw-bold">
+            Name
+          </div>
+          <div class="col-name text-center fw-bold">
+            Gender
+          </div>
+          <div class="col-name text-center fw-bold">
+            Level
+          </div>
+          <div class="col-name text-center fw-bold">
+            Age
+          </div>
+          <div class="col-name text-center fw-bold">
+            Species
+          </div>
+          <div class="col-name text-center fw-bold">
+            Player Name
+          </div>
+          <div class="col-name text-center fw-bold">
+            Strength
+          </div>
+          <div class="col-name text-center fw-bold">
+            Dexterity
+          </div>
+          <div class="col-name text-center fw-bold">
+            Vitality
+          </div>
+          <div class="col-name text-center fw-bold">
+            Logic
+          </div>
+          <div class="col-name text-center fw-bold">
+            Wit
+          </div>
+          <div class="col-name text-center fw-bold">
+            Willpower
+          </div>
+          <div class="col-name text-center fw-bold">
+            Charisma
+          </div>
+          <div class="col-name text-center fw-bold">
+            Empathy
+          </div>
+          <div class="col-name text-center fw-bold">
+            Resolution
+          </div>
+          <div class="col-name text-center fw-bold">
+            Created On
+          </div>
+        </div>
+        <div *ngFor="let character of characters; let i = index">
+          <div class="d-flex mx-3 mt-2 flex-nowrap">
+            <div class="col-name d-flex align-items-center">
+              {{character.name}}
+            </div>
+            <div class="col-name d-flex align-items-center">
+              {{character.gender}}
+            </div>
+            <div class="col-name d-flex align-items-center">
+              {{character.level}}
+            </div>
+            <div class="col-name d-flex align-items-center">
+              {{character.age}}
+            </div>
+            <div class="col-name d-flex align-items-center">
+              {{character.species}}
+            </div>
+            <div class="col-name d-flex align-items-center">
+              {{character.playerName}}
+            </div>
+            <div class="col-name d-flex align-items-center">
+              {{character.strength}}
+            </div>
+            <div class="col-name d-flex align-items-center">
+              {{character.dexterity}}
+            </div>
+            <div class="col-name d-flex align-items-center">
+              {{character.vitality}}
+            </div>
+            <div class="col-name d-flex align-items-center">
+              {{character.logic}}
+            </div>
+            <div class="col-name d-flex align-items-center">
+              {{character.wit}}
+            </div>
+            <div class="col-name d-flex align-items-center">
+              {{character.willpower}}
+            </div>
+            <div class="col-name d-flex align-items-center">
+              {{character.charisma}}
+            </div>
+            <div class="col-name d-flex align-items-center">
+              {{character.empathy}}
+            </div>
+            <div class="col-name d-flex align-items-center">
+              {{character.resolution}}
+            </div>
+            <div class="col-name d-flex align-items-center">
+              {{character.createdOn | date: 'M/d/yyyy, h:mm a'}}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="characters.length > 0" class="pagination-controls mb-3">
+      <button class="chat-message-edit" type="button" (click)="changePage(currentPage - 1)"
+              [disabled]="currentPage === 0 || confirming">
+        Older
+      </button>
+      <span class="px-4">Page {{currentPage + 1}} of {{maxPage + 1}}</span>
+      <button class="chat-message-edit" type="button"
+              [disabled]="confirming || currentPage >= maxPage" (click)="changePage(currentPage + 1)">
+        Newer
+      </button>
+    </div>
+  </div>
+</div>
+
+
