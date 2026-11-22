@@ -444,6 +444,25 @@ html, body {
     border-bottom: solid 2px $primary-text;
 }
 
+.top-border {
+  border-top: solid 2px $primary-text;
+}
+
+.bottom-left {
+  border-left: solid 2px $primary-text;
+}
+
+.bottom-right {
+  border-right: solid 2px $primary-text;
+}
+
+.full-border{
+    border: solid 2px $primary-text;
+}
+
+
+
+
 .close-x{
     background: none;
     border: none;

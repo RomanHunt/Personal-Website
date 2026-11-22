@@ -60,7 +60,7 @@ namespace RomanHuntWebsite.Server.Data.Models
         public ICollection<TabletopCharacter> TabletopCharacterCreates { get; set; } = new List<TabletopCharacter>();
         public ICollection<TabletopCharacter> TabletopCharacterUpdates { get; set; } = new List<TabletopCharacter>();
         public ICollection<TabletopFaction> TabletopFactions { get; set; } = new List<TabletopFaction>();
-
+        public ICollection<TabletopSkill> TabletopSkills { get; set; } = new List<TabletopSkill>();
 
         public byte[]? Avatar { get; set; }
         public bool IsEmailConfirmed { get; set; }
@@ -198,9 +198,6 @@ namespace RomanHuntWebsite.Server.Data.Models
         public string? Items { get; set; }
         public int Inspiration { get; set; }
         public string? SpecialPools { get; set; }
-        public string PhysicalSkills { get; set; } = string.Empty;
-        public string MentalSkills { get; set; } = string.Empty;
-        public string SocialSkills { get; set; } = string.Empty;
         public int PhysicalStressLethal { get; set; }
         public int MentalStressLethal { get; set; }
         public int SocialStressLethal { get; set; }
@@ -289,5 +286,40 @@ namespace RomanHuntWebsite.Server.Data.Models
         public TabletopFaction TabletopFaction { get; set; } = null!;
     }
 
+
+
+    [Table("TabletopSkills")] // Maps this class explicitly to a MySQL table
+    public class TabletopSkill
+    {
+        [Key] // Defines this property as the Primary Key
+        public int Id { get; set; }
+        public string Name { get; set; } = String.Empty;
+        public string? Description { get; set; }
+        public int? ParentId { get; set; }
+        public int LevelId { get; set; }
+        public bool IsActive { get; set; } = true;
+        public DateTime DateCreated { get; set; } = DateTime.UtcNow;
+        public int CreatedBy { get; set; }
+        public User User { get; set; } = null!;
+        public int TabletopCharacterCategoryId { get; set; }
+        public ICollection<TabletopCharacterSkill> TabletopCharacterSkills { get; set; } = new List<TabletopCharacterSkill>();
+        public ICollection<TabletopSkill> ChildSkills { get; set; } = new List<TabletopSkill>();
+        public TabletopSkill? Parent { get; set; } = null;
+    }
+
+
+    [Table("TabletopCharacterSkills")] // Maps this class explicitly to a MySQL table
+    public class TabletopCharacterSkill
+    {
+        [Key] // Defines this property as the Primary Key
+        public int Id { get; set; }
+        public int TabletopCharacterId { get; set; }
+        public int TabletopSkillId { get; set; }
+        public bool IsActive { get; set; } = true;
+        public DateTime DateCreated { get; set; } = DateTime.Now;
+
+        public TabletopCharacter TabletopCharacter { get; set; } = null!;
+        public TabletopSkill TabletopSkill { get; set; } = null!;
+    }
 }
 

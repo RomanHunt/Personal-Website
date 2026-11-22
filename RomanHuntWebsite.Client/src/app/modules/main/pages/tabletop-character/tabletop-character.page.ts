@@ -77,11 +77,14 @@ export class TabletopCharacterPage implements OnInit {
       { id: Models.TabletopCharacterPowerSource.Thelemics, name: "Thelemics" },
     ];
 
+  isNew: boolean;
+
   view: Models.TabletopCharacterView;
   attributePoolMax: number = 95;
   attributePoolTotal: number;
   standardPoolTotal: number;
 
+  existingFactionIds: number[];
 
   constructor(private route: ActivatedRoute, private generalSvc: GeneralService, private fb: UntypedFormBuilder,
     private authService: AuthService) {
@@ -106,7 +109,7 @@ export class TabletopCharacterPage implements OnInit {
               species: [this.detail.species, [Validators.required, Validators.maxLength(255)]],
               isMale: [this.detail.isMale],
               age: [this.detail.age],
-              level: [this.detail.level, [Validators.required]],
+              level: [this.detail.level],
               strength: [this.detail.strength, [Validators.required]],
               dexterity: [this.detail.dexterity, [Validators.required]],
               vitality: [this.detail.vitality, [Validators.required]],
@@ -158,8 +161,11 @@ export class TabletopCharacterPage implements OnInit {
               currentUserId: [this.activeUserId, [Validators.required]]
             });
 
+            this.existingFactionIds = this.model.controls['factionIds'].value as number[];
+
             this.model.patchValue({
-              templates: this.detail.templates
+              templates: this.detail.templates,
+              archetypes: this.detail.archetypes
             });
 
             this.users = result.users;
@@ -168,6 +174,7 @@ export class TabletopCharacterPage implements OnInit {
             this.confirming = false;
             this.calculateAttributesPerLevel();
             this.factions = result.factions;
+            this.isNew = this.detail.id === null;
             this.loaded = true;
             this.cdr.detectChanges();
           },
@@ -247,13 +254,15 @@ export class TabletopCharacterPage implements OnInit {
     this.model.controls['factionIds'].markAsDirty();
     this.model.controls['factionIds'].markAsTouched();
   }
-
+  
   // Helper to pre-check boxes if editing an existing record
   isFactionSelected(id?: number | null): boolean {
-    const currentIds = this.model.controls['factionIds'].value as number[];
-    return currentIds.includes(id ?? 0);
-  }
+  //  const currentIds = this.model.controls['factionIds'].value as number[];
 
+    //    return currentIds.includes(id ?? -1);
+    return this.existingFactionIds.includes(id ?? -1);
+  }
+  
   onSubmit() {
     this.model.markAllAsTouched();
 
@@ -348,9 +357,7 @@ export class TabletopCharacterPage implements OnInit {
     return this.standardPoolTotal >= this.standardPoolMax;
   }
 
-  /*
-    attributePoolMax: number = 95;
-  attributePoolTotal: number;
-  */
+  openLevelUpModal() {
 
+  }
 }

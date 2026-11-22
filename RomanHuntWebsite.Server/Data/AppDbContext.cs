@@ -25,6 +25,8 @@ namespace RomanHuntWebsite.Server.Data
         public DbSet<TabletopCharacter> TabletopCharacters { get; set; }
         public DbSet<TabletopCharacterPower> TabletopCharacterPowers { get; set; }
         public DbSet<TabletopCharacterFaction> TabletopCharacterFactions { get; set; }
+        public DbSet<TabletopSkill> TabletopSkills { get; set; }
+        public DbSet<TabletopCharacterSkill> TabletopCharacterSkills { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -52,6 +54,13 @@ namespace RomanHuntWebsite.Server.Data
                 .WithMany(u => u.TabletopFactions)
                 .HasForeignKey(t => t.CreatedBy)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<TabletopSkill>()
+                .HasOne(t => t.User)
+                .WithMany(u => u.TabletopSkills)
+                .HasForeignKey(t => t.CreatedBy)
+                .OnDelete(DeleteBehavior.Cascade);
+
 
             modelBuilder.Entity<TabletopCharacter>()
                 .HasOne(t => t.UserCreatedBy)

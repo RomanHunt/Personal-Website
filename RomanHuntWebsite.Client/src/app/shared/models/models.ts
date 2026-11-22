@@ -326,9 +326,10 @@ export interface TabletopCharacterDetail {
     negativeSocialTraits: string[];
     powerIds: number[];
     factionIds: number[];
+    skillIds: number[];
     inspiration: number;
     items: TabletopCharacterItem[];
-    specialPools: KeyValue[];
+    specialPools: TabletopCharacterSpecialPool[];
     physicalSkills: TabletopCharacterSkill[];
     mentalSkills: TabletopCharacterSkill[];
     socialSkills: TabletopCharacterSkill[];
@@ -463,9 +464,27 @@ export enum TabletopCharacterSkillLevel {
  */
 
 export interface TabletopCharacterSkill {
-    skillName: string | null;
-    skillParent: string | null;
-    skillLevelId: number;
+    id: number | null;
+    name: string | null;
+    childSkills: TabletopCharacterSkill[];
+    parentId: number | null;
+    levelId: number;
+    description: string | null;
+    categoryId: number;
+    characterCount: number;
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+export class TabletopCharacterSpecialPool {
+    name: string | null;
+    typeId: number;
+    currentValue: number;
+    maxValue: number;
 }
 
 
@@ -519,6 +538,7 @@ export interface TabletopCharacterView {
     users: KeyValue[];
     species: TabletopCharacterSpeciesCategory[];
     powers: TabletopPower[];
+    skills: TabletopCharacterSkill[];
 }
 
 
@@ -574,6 +594,7 @@ export interface TabletopPower {
 export interface TabletopSettingsDetail {
     factions: TabletopFaction[];
     powers: TabletopPower[];
+    skills: TabletopCharacterSkill[];
     userId: number | null;
 }
 

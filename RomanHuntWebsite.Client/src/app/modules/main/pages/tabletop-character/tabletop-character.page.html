@@ -8,22 +8,26 @@
     </h1>
     <div class="mt-2">
       <button class="user-menu-button mx-3 px-2 py-1" type="submit"
-              [disabled]="model.invalid || confirming || !activeUserId || !model.dirty || attributePoolTotal > 95">
+              [disabled]="model.invalid || confirming || !activeUserId || !model.dirty || attributePoolTotal > 95 || attributePoolTotal < 90">
         Save
+      </button>
+      <button class="user-menu-button float-end mx-3 px-2 py-1" type="button"
+              [disabled]="confirming || model.dirty || isNew" (click)="openLevelUpModal()">
+        Level Up
       </button>
     </div>
     <div class="d-flex mt-2 mb-3 justify-content-center">
       <div class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.overview" (click)="setActiveTab(tabs.overview)">Overview</div>
       <div class="mx-3">|</div>
       <div class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.pools" (click)="setActiveTab(tabs.pools)">Pools</div>
-      <div *ngIf="detail.id" class="mx-3">|</div>
-      <div *ngIf="detail.id" class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.traits"
+      <div class="mx-3">|</div>
+      <div class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.traits"
            (click)="setActiveTab(tabs.traits)">Traits</div>
-      <div *ngIf="detail.id" class="mx-3">|</div>
-      <div *ngIf="detail.id" class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.skills"
+      <div class="mx-3">|</div>
+      <div class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.skills"
            (click)="setActiveTab(tabs.skills)">Skills</div>
-      <div *ngIf="detail.id" class="mx-3">|</div>
-      <div *ngIf="detail.id" class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.powers"
+      <div class="mx-3">|</div>
+      <div class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.powers"
            (click)="setActiveTab(tabs.powers)">Powers</div>
     </div>
     <div *ngIf="errorMessage" class="text-center m-3 fst-italic">
@@ -97,7 +101,7 @@
             <label class="px-3 ms-auto mt-4" for="isMale">Gender</label>
           </div>
           <div>
-            <label class="px-3 pt-2 ms-auto mt-4" for="level">Level</label>
+            <label class="px-3 pt-2 ms-auto mt-4">Level</label>
           </div>
         </div>
         <div class="col-lg-4 px-0">
@@ -108,19 +112,18 @@
                  required>
           <div class="d-flex my-4">
             <label class="me-3">
-              <input type="radio" formControlName="isMale" value="true" />
+              <input type="radio" formControlName="isMale" [value]="true"/>
               Male
             </label>
             <label>
-              <input type="radio" formControlName="isMale" value="false" />
+              <input type="radio" formControlName="isMale" [value]="false" />
               Female
             </label>
           </div>
-          <input class="col-lg-4 px-0 user-input" id="level"
-                 type="number" formControlName="level"
-                 min="1" max="100" step="1"
-                 placeholder="1"
-                 required>
+          <div>
+            {{f.level.value}}
+          </div>
+
         </div>
       </div>
       <div class="mt-5 row mx-3">
@@ -132,6 +135,7 @@
                      type="radio"
                      name="bonusGroup"
                      id="bonus1"
+                     [disabled]="!isNew"
                      [checked]="bonusAttribute === bonusAttributes.physical"
                      (change)="setBonusAttribute(bonusAttributes.physical)">
               <label class="form-check-label" for="radio1">Physical</label>
@@ -141,6 +145,7 @@
                      type="radio"
                      name="bonusGroup"
                      id="bonus2"
+                     [disabled]="!isNew"
                      [checked]="bonusAttribute === bonusAttributes.mental"
                      (change)="setBonusAttribute(bonusAttributes.mental)">
               <label class="form-check-label" for="radio2">Mental</label>
@@ -150,6 +155,7 @@
                      type="radio"
                      name="bonusGroup"
                      id="bonus3"
+                     [disabled]="!isNew"
                      [checked]="bonusAttribute === bonusAttributes.social"
                      (change)="setBonusAttribute(bonusAttributes.social)">
               <label class="form-check-label" for="radio3">Social</label>
@@ -159,31 +165,34 @@
           <div class="fw-bold mb-2 text-center">Physical Attributes</div>
           <div class="row mb-5">
             <div class="col-1">
-              <input class="px-0 user-input" id="strength" style="width: 60px;"
+              <input *ngIf="isNew" class="px-0 user-input" id="strength" style="width: 60px;"
                      type="number" formControlName="strength" min="5"
                      [max]="isAttributePoolMaxed ? model.get('strength')?.value : 15"
                      step="1"
                      placeholder="10" (input)="onPhysicalAttributeChanged()" required>
+              <span *ngIf="!isNew" class="px-0">{{model.get('strength')?.value}}</span>
             </div>
             <div class="col-2 mx-2">
               <label for="strength">Strength</label>
             </div>
             <div class="col-1">
-              <input class="px-0 user-input" id="dexterity" style="width: 60px;"
+              <input *ngIf="isNew" class="px-0 user-input" id="dexterity" style="width: 60px;"
                      type="number" formControlName="dexterity" min="5"
                      [max]="isAttributePoolMaxed ? model.get('dexterity')?.value : 15"
                      step="1"
                      placeholder="10" (input)="onPhysicalAttributeChanged()" required>
+              <span *ngIf="!isNew" class="px-0">{{model.get('dexterity')?.value}}</span>
             </div>
             <div class="col-2 mx-2">
               <label for="dexterity">Dexterity</label>
             </div>
             <div class="col-1">
-              <input class="px-0 user-input" id="vitality" style="width: 60px;"
+              <input *ngIf="isNew" class="px-0 user-input" id="vitality" style="width: 60px;"
                      type="number" formControlName="vitality" min="5"
                      [max]="isAttributePoolMaxed ? model.get('vitality')?.value : 15"
                      step="1"
                      placeholder="10" (input)="onPhysicalAttributeChanged()" required>
+              <span *ngIf="!isNew" class="px-0">{{model.get('vitality')?.value}}</span>
             </div>
             <div class="col-2 mx-2">
               <label for="vitality">Vitality</label>
@@ -196,31 +205,34 @@
           <div class="fw-bold mb-2 text-center">Mental Attributes</div>
           <div class="row mb-5">
             <div class="col-1">
-              <input class="px-0 user-input" id="logic" style="width: 60px;"
+              <input *ngIf="isNew" class="px-0 user-input" id="logic" style="width: 60px;"
                      type="number" formControlName="logic" min="5"
                      [max]="isAttributePoolMaxed ? model.get('logic')?.value : 15"
                      step="1"
                      placeholder="10" (input)="onMentalAttributeChanged()" required>
+              <span *ngIf="!isNew" class="px-0">{{model.get('logic')?.value}}</span>
             </div>
             <div class="col-2 mx-2">
               <label for="logic">Logic</label>
             </div>
             <div class="col-1">
-              <input class="px-0 user-input" id="wit" style="width: 60px;"
+              <input *ngIf="isNew" class="px-0 user-input" id="wit" style="width: 60px;"
                      type="number" formControlName="wit" min="5"
                      [max]="isAttributePoolMaxed ? model.get('wit')?.value : 15"
                      step="1"
                      placeholder="10" (input)="onMentalAttributeChanged()" required>
+              <span *ngIf="!isNew" class="px-0">{{model.get('wit')?.value}}</span>
             </div>
             <div class="col-2 mx-2">
               <label for="wit">Wit</label>
             </div>
             <div class="col-1">
-              <input class="px-0 user-input" id="willpower" style="width: 60px;"
+              <input *ngIf="isNew" class="px-0 user-input" id="willpower" style="width: 60px;"
                      type="number" formControlName="willpower" min="5"
                      [max]="isAttributePoolMaxed ? model.get('willpower')?.value : 15"
                      step="1"
                      placeholder="10" (input)="onMentalAttributeChanged()" required>
+              <span *ngIf="!isNew" class="px-0">{{model.get('willpower')?.value}}</span>
             </div>
             <div class="col-2 mx-2">
               <label for="willpower">Willpower</label>
@@ -233,31 +245,34 @@
           <div class="fw-bold mb-2 text-center">Social Attributes</div>
           <div class="row mb-5">
             <div class="col-1">
-              <input class="px-0 user-input" id="charisma" style="width: 60px;"
+              <input *ngIf="isNew" class="px-0 user-input" id="charisma" style="width: 60px;"
                      type="number" formControlName="charisma" min="5"
                      [max]="isAttributePoolMaxed ? model.get('charisma')?.value : 15"
                      step="1"
                      placeholder="10" (input)="onSocialAttributeChanged()" required>
+              <span *ngIf="!isNew" class="px-0">{{model.get('charisma')?.value}}</span>
             </div>
             <div class="col-2 mx-2">
               <label for="charisma">Charisma</label>
             </div>
             <div class="col-1">
-              <input class="px-0 user-input" id="empathy" style="width: 60px;"
+              <input *ngIf="isNew" class="px-0 user-input" id="empathy" style="width: 60px;"
                      type="number" formControlName="empathy" min="5"
                      [max]="isAttributePoolMaxed ? model.get('empathy')?.value : 15"
                      step="1"
                      placeholder="10" (input)="onSocialAttributeChanged()" required>
+              <span *ngIf="!isNew" class="px-0">{{model.get('empathy')?.value}}</span>
             </div>
             <div class="col-2 mx-2">
               <label for="empathy">Empathy</label>
             </div>
             <div class="col-1">
-              <input class="px-0 user-input" id="resolution" style="width: 60px;"
+              <input *ngIf="isNew" class="px-0 user-input" id="resolution" style="width: 60px;"
                      type="number" formControlName="resolution" min="5"
                      [max]="isAttributePoolMaxed ? model.get('resolution')?.value : 15"
                      step="1"
                      placeholder="10" (input)="onSocialAttributeChanged()" required>
+              <span *ngIf="!isNew" class="px-0">{{model.get('resolution')?.value}}</span>
             </div>
             <div class="col-2 mx-2">
               <label for="resolution">Resolution</label>
@@ -266,7 +281,7 @@
               <span class="fw-bold">Rank {{socialPointsPerLevel}}</span>
             </div>
           </div>
-          <div class="text-center" [class.text-warning]="attributePoolTotal > 95">
+          <div *ngIf="isNew" class="text-center" [class.text-warning]="attributePoolTotal > 95">
             Using {{attributePoolTotal}}/90 attribute points
             ({{availableTradeoffPoints}} tradeoff point<span *ngIf="availableTradeoffPoints !== 1 ">s</span> available)
           </div>
@@ -345,83 +360,46 @@
     </div>
 
     <div *ngIf="activeTab === tabs.pools" class="flex-grow-1">
+      <div *ngIf="isNew ||  model.get('level')?.value === 0" class="text-center mt-3 fst-italic">
+        Save this page and level up to Level 1 in order to access this tab.
+      </div>
+      <div *ngIf="!isNew && model.get('level')?.value > 0">
+        <div class="mt-5 row mx-3">
 
+          <div class="row col-lg-6 mb-5">
+            <div class="fw-bold mb-2 text-center">Standard Pools</div>
+            <div class="col-1">
 
-      <div class="mt-5 row mx-3">
-
-        <div class="row col-lg-6 mb-5">
-          <div class="fw-bold mb-2 text-center">Standard Pools</div>
-          <div class="col-1">
-            <input class="px-0 user-input" id="physicalPoolMax" style="width: 60px;"
-                   type="number" formControlName="physicalPoolMax" min="5"
-                   [max]="areStandardPoolsMaxed ? model.get('physicalPoolMax')?.value : 999"
-                   step="1"
-                   placeholder="1" (input)="onSocialAttributeChanged()" required>
+            </div>
           </div>
-          <div class="col-2 mx-2">
-            <label for="physicalPool">Physical</label>
-          </div>
-          <div class="col-1">
-            <input class="px-0 user-input" id="empathy" style="width: 60px;"
-                   type="number" formControlName="empathy" min="5"
-                   [max]="isAttributePoolMaxed ? model.get('empathy')?.value : 15"
-                   step="1"
-                   placeholder="10" (input)="onSocialAttributeChanged()" required>
-          </div>
-          <div class="col-2 mx-2">
-            <label for="empathy">Empathy</label>
-          </div>
-          <div class="col-1">
-            <input class="px-0 user-input" id="resolution" style="width: 60px;"
-                   type="number" formControlName="resolution" min="5"
-                   [max]="isAttributePoolMaxed ? model.get('resolution')?.value : 15"
-                   step="1"
-                   placeholder="10" (input)="onSocialAttributeChanged()" required>
-          </div>
-          <div class="col-2 mx-2">
-            <label for="resolution">Resolution</label>
-          </div>
-          <div class="col-2">
-            <span class="fw-bold">Tier {{socialPointsPerLevel}}</span>
-          </div>
-        </div>
-
-
-        <label class="col-lg-1 ms-auto" for="name">Name</label>
-        <input class="col-lg-4 px-0 user-input" id="name"
-               type="text"
-               formControlName="name"
-               placeholder="Enter Character Name"
-               required>
-        <label class="col-lg-1 ms-auto" for="name">Player</label>
-        <div class="col-lg-4 px-0" style="position:relative;">
-          <select class="form-select user-input pe-4 h-100" data-bs-theme="dark"
-                  id="player-id"
-                  [attr.disabled]="!activeUserId ? true : null"
-                  formControlName="playerId">
-            <option *ngFor="let user of users" [ngValue]="user.id">
-              {{ user.name }}
-            </option>
-          </select>
-          <i class="fa-solid fa-chevron-down select-arrow"></i>
         </div>
       </div>
-
-
-
     </div>
 
+    <div *ngIf="activeTab === tabs.traits" class="flex-grow-1">
+      <div *ngIf="isNew ||  model.get('level')?.value === 0" class="text-center mt-3 fst-italic">
+        Save this page and level up to Level 1 in order to access this tab.
+      </div>
+      <div *ngIf="!isNew && model.get('level')?.value > 0">
 
+      </div>
+    </div>
+    <div *ngIf="activeTab === tabs.skills" class="flex-grow-1">
+      <div *ngIf="isNew ||  model.get('level')?.value === 0" class="text-center mt-3 fst-italic">
+        Save this page and level up to Level 1 in order to access this tab.
+      </div>
+      <div *ngIf="!isNew && model.get('level')?.value > 0">
 
-<div *ngIf="activeTab === tabs.traits" class="flex-grow-1">
-  <h3 class="text-white text-center">Traits</h3>
-</div>
-<div *ngIf="activeTab === tabs.skills" class="flex-grow-1">
-  <h3 class="text-white text-center">Skills</h3>
-</div>
-<div *ngIf="activeTab === tabs.powers" class="flex-grow-1">
-  <h3 class="text-white text-center">Powers</h3>
-</div>
+      </div>
+    </div>
+    <div *ngIf="activeTab === tabs.powers" class="flex-grow-1">
+      <div *ngIf="isNew ||  model.get('level')?.value === 0" class="text-center mt-3 fst-italic">
+        Save this page and level up to Level 1 in order to access this tab.
+      </div>
+      <div *ngIf="!isNew && model.get('level')?.value > 0">
+
+      </div>
+    </div>
   </form>
 </div>
 

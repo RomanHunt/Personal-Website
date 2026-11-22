@@ -980,6 +980,8 @@ namespace RomanHuntWebsite.Server
 
             var queryable = _dataContext.TabletopCharacters.AsNoTracking(); // Avoid change tracking overhead
 
+            queryable = queryable.Where(p => p.IsActive);
+
             // 1. Filtering
             if (!string.IsNullOrWhiteSpace(query.NameFilter))
             {
@@ -1079,7 +1081,7 @@ namespace RomanHuntWebsite.Server
                     entity.Age = detail.Age ?? string.Empty;
                     if (save == false) { save = true; }
                 }
-                var archetypesSer = JsonConvert.SerializeObject(detail.Archetypes);
+                var archetypesSer = JsonConvert.SerializeObject( detail.Archetypes);
                 if (archetypesSer != entity.Archetypes)
                 {
                     entity.Archetypes = archetypesSer;
@@ -1110,7 +1112,7 @@ namespace RomanHuntWebsite.Server
                     entity.IsMale = detail.IsMale;
                     if (save == false) { save = true; }
                 }
-                var itemsSer = JsonConvert.SerializeObject(detail.Items);
+                var itemsSer = JsonConvert.SerializeObject(new General.TabletopCharacterItemWrapper() { Items = detail.Items });
 
                 if (itemsSer != entity.Items)
                 {
@@ -1132,7 +1134,7 @@ namespace RomanHuntWebsite.Server
                     entity.Name = detail.Name ?? string.Empty;
                     if (save == false) { save = true; }
                 }
-                var mentalEffectsSer = JsonConvert.SerializeObject(detail.MentalEffects);
+                var mentalEffectsSer = JsonConvert.SerializeObject(new General.TabletopCharacterEffectWrapper() { Effects = detail.MentalEffects });
                 if (mentalEffectsSer != entity.ActiveMentalEffects)
                 {
                     entity.ActiveMentalEffects = mentalEffectsSer;
@@ -1146,12 +1148,6 @@ namespace RomanHuntWebsite.Server
                 if (detail.MentalPool != entity.MentalPool)
                 {
                     entity.MentalPool = detail.MentalPool;
-                    if (save == false) { save = true; }
-                }
-                var mentalSkillsSer = JsonConvert.SerializeObject(detail.MentalSkills);
-                if (mentalSkillsSer != entity.MentalSkills)
-                {
-                    entity.MentalSkills = mentalSkillsSer;
                     if (save == false) { save = true; }
                 }
                 if (detail.MentalStressLethal != entity.MentalStressLethal)
@@ -1170,7 +1166,7 @@ namespace RomanHuntWebsite.Server
                     entity.NegativeMentalTraits = negativeMentalTraitsSer;
                     if (save == false) { save = true; }
                 }
-                var physicalEffectsSer = JsonConvert.SerializeObject(detail.PhysicalEffects);
+                var physicalEffectsSer = JsonConvert.SerializeObject(new General.TabletopCharacterEffectWrapper() { Effects = detail.PhysicalEffects });
                 if (physicalEffectsSer != entity.ActivePhysicalEffects)
                 {
                     entity.ActivePhysicalEffects = physicalEffectsSer;
@@ -1184,12 +1180,6 @@ namespace RomanHuntWebsite.Server
                 if (detail.PhysicalPool != entity.PhysicalPool)
                 {
                     entity.PhysicalPool = detail.PhysicalPool;
-                    if (save == false) { save = true; }
-                }
-                var physicalSkillsSer = JsonConvert.SerializeObject(detail.PhysicalSkills);
-                if (physicalSkillsSer != entity.PhysicalSkills)
-                {
-                    entity.PhysicalSkills = physicalSkillsSer;
                     if (save == false) { save = true; }
                 }
                 if (detail.PhysicalStressLethal != entity.PhysicalStressLethal)
@@ -1208,7 +1198,7 @@ namespace RomanHuntWebsite.Server
                     entity.NegativePhysicalTraits = negativePhysicalTraitsSer;
                     if (save == false) { save = true; }
                 }
-                var socialEffectsSer = JsonConvert.SerializeObject(detail.SocialEffects);
+                var socialEffectsSer = JsonConvert.SerializeObject(new General.TabletopCharacterEffectWrapper() { Effects = detail.SocialEffects });
                 if (socialEffectsSer != entity.ActiveSocialEffects)
                 {
                     entity.ActiveSocialEffects = socialEffectsSer;
@@ -1222,12 +1212,6 @@ namespace RomanHuntWebsite.Server
                 if (detail.SocialPool != entity.SocialPool)
                 {
                     entity.SocialPool = detail.SocialPool;
-                    if (save == false) { save = true; }
-                }
-                var socialSkillsSer = JsonConvert.SerializeObject(detail.SocialSkills);
-                if (socialSkillsSer != entity.SocialSkills)
-                {
-                    entity.SocialSkills = socialSkillsSer;
                     if (save == false) { save = true; }
                 }
                 if (detail.SocialStressLethal != entity.SocialStressLethal)
@@ -1280,7 +1264,7 @@ namespace RomanHuntWebsite.Server
                     entity.Resolution = detail.Resolution;
                     if (save == false) { save = true; }
                 }
-                var specialPoolsSer = JsonConvert.SerializeObject(detail.SpecialPools);
+                var specialPoolsSer = JsonConvert.SerializeObject(new General.TabletopCharacterSpecialPoolWrapper() { Pools = detail.SpecialPools });
                 if (specialPoolsSer != entity.SpecialPools)
                 {
                     entity.SpecialPools = specialPoolsSer;
@@ -1343,11 +1327,11 @@ namespace RomanHuntWebsite.Server
                     result.CharacterId = entity.Id;                  
                 }
 
+                var saveExtras = false;
+
                 var existingPowers = await _dataContext.TabletopCharacterPowers
                     .Where(o => o.IsActive && o.TabletopCharacterId == entity.Id)
                     .ToListAsync();
-
-                var savePowers = false;
 
                 existingPowers.ForEach(o =>
                 {
@@ -1355,12 +1339,13 @@ namespace RomanHuntWebsite.Server
                     {
                         o.IsActive = false;
 
-                        if (savePowers == false)
+                        if (saveExtras == false)
                         {
-                            savePowers = true;
+                            saveExtras = true;
                         }
                     }
                 });
+
 
                 var existingPowerIds = existingPowers.Select(o => o.Id).ToList();
                 var newPowerEntities = new List<Data.Models.TabletopCharacterPower>();
@@ -1375,9 +1360,9 @@ namespace RomanHuntWebsite.Server
                     };
                     newPowerEntities.Add(powerEntity);
 
-                    if (savePowers == false)
+                    if (saveExtras == false)
                     {
-                        savePowers = true;
+                        saveExtras = true;
                     }
                 }
 
@@ -1385,17 +1370,15 @@ namespace RomanHuntWebsite.Server
                     .Where(o => o.IsActive && o.TabletopCharacterId == entity.Id)
                     .ToListAsync();
 
-                var saveFactions = false;
-
                 existingFactions.ForEach(o =>
                 {
                     if (detail.FactionIds.Contains(o.Id) == false)
                     {
                         o.IsActive = false;
 
-                        if (saveFactions == false)
+                        if (saveExtras == false)
                         {
-                            saveFactions = true;
+                            saveExtras = true;
                         }
                     }
                 });
@@ -1413,14 +1396,68 @@ namespace RomanHuntWebsite.Server
                     };
                     newFactionEntities.Add(factionEntity);
 
-                    if (saveFactions == false)
+                    if (saveExtras == false)
                     {
-                        saveFactions = true;
+                        saveExtras = true;
                     }
                 }
 
-                if (savePowers == true || saveFactions == true)
+                ///
+
+                var existingSkills = await _dataContext.TabletopCharacterSkills
+                    .Where(o => o.IsActive && o.TabletopCharacterId == entity.Id)
+                    .ToListAsync();
+
+                existingSkills.ForEach(o =>
                 {
+                    if (detail.SkillIds.Contains(o.Id) == false)
+                    {
+                        o.IsActive = false;
+
+                        if (saveExtras == false)
+                        {
+                            saveExtras = true;
+                        }
+                    }
+                });
+
+                var existingSkillIds = existingSkills.Select(o => o.Id).ToList();
+                var newSkillEntities = new List<Data.Models.TabletopCharacterSkill>();
+                foreach (var skillId in detail.SkillIds.Where(o => existingSkillIds.Contains(o) == false))
+                {
+                    var skillEntity = new Data.Models.TabletopCharacterSkill()
+                    {
+                        DateCreated = now,
+                        IsActive = true,
+                        TabletopCharacter = entity,
+                        TabletopSkillId = skillId
+                    };
+                    newSkillEntities.Add(skillEntity);
+
+                    if (saveExtras == false)
+                    {
+                        saveExtras = true;
+                    }
+                }
+
+                ///
+
+                if (newPowerEntities.Count > 0)
+                {
+                    _dataContext.TabletopCharacterPowers.AddRange(newPowerEntities);
+                }
+                if (newFactionEntities.Count > 0)
+                {
+                    _dataContext.TabletopCharacterFactions.AddRange(newFactionEntities);
+                }
+                if (newSkillEntities.Count > 0)
+                {
+                    _dataContext.TabletopCharacterSkills.AddRange(newSkillEntities);
+                }
+
+                if (saveExtras == true)
+                {
+
                     await _dataContext.SaveChangesAsync();
                 }
             }
@@ -1441,7 +1478,7 @@ namespace RomanHuntWebsite.Server
             {
                 detail = new General.TabletopCharacterDetail()
                 {
-                    Level = 1,
+                    Level = 0,
                     Strength = 10,
                     Dexterity = 10,
                     Vitality = 10,
@@ -1462,9 +1499,13 @@ namespace RomanHuntWebsite.Server
                     {
                         Character = o,
                         Powers = o.TabletopCharacterPowers
-                        .Where(p => p.IsActive)
-                        .Select(p => p.Id)
-                        .ToList()
+                            .Where(p => p.IsActive)
+                            .Select(p => p.TabletopPowerId)
+                            .ToList(),
+                        Factions = o.TabletopCharacterFactions
+                           .Where(f => f.IsActive)
+                           .Select(f => f.TabletopFactionId)
+                           .ToList()
                     }).FirstOrDefaultAsync();
 
                 if (characterQuery == null)
@@ -1507,7 +1548,8 @@ namespace RomanHuntWebsite.Server
                     Vitality = characterQuery.Character.Vitality,
                     Strength = characterQuery.Character.Strength,
                     SocialStressNonlethal = characterQuery.Character.SocialStressNonlethal,
-                    PowerIds = characterQuery.Powers
+                    PowerIds = characterQuery.Powers,
+                    FactionIds = characterQuery.Factions
                 };
 
                 if (string.IsNullOrWhiteSpace(characterQuery.Character.Items) == false)
@@ -1562,33 +1604,6 @@ namespace RomanHuntWebsite.Server
                     if (deser != null)
                     {
                         detail.SocialEffects = deser.Effects;
-                    }
-                }
-
-                if (string.IsNullOrWhiteSpace(characterQuery.Character.PhysicalSkills) == false)
-                {
-                    var deser = JsonConvert.DeserializeObject<TabletopCharacterSkillWrapper>(characterQuery.Character.PhysicalSkills);
-                    if (deser != null)
-                    {
-                        detail.PhysicalSkills = deser.Skills;
-                    }
-                }
-
-                if (string.IsNullOrWhiteSpace(characterQuery.Character.MentalSkills) == false)
-                {
-                    var deser = JsonConvert.DeserializeObject<TabletopCharacterSkillWrapper>(characterQuery.Character.MentalSkills);
-                    if (deser != null)
-                    {
-                        detail.MentalSkills = deser.Skills;
-                    }
-                }
-
-                if (string.IsNullOrWhiteSpace(characterQuery.Character.SocialSkills) == false)
-                {
-                    var deser = JsonConvert.DeserializeObject<TabletopCharacterSkillWrapper>(characterQuery.Character.SocialSkills);
-                    if (deser != null)
-                    {
-                        detail.SocialSkills = deser.Skills;
                     }
                 }
 
@@ -1699,8 +1714,60 @@ namespace RomanHuntWebsite.Server
                 }).OrderBy(o => o.TabletopCharacterPowerSourceId).ThenBy(o => o.Tier).ThenBy(o => o.Name)
                 .ToListAsync();
 
+            result.Skills = await GetSkillsAsync();
             result.Powers = powers;
             return result;
+        }
+
+        private async Task<List<TabletopCharacterSkill>> GetSkillsAsync()
+        {
+            var skills = await _dataContext.TabletopSkills
+              .Where(o => o.IsActive && o.ParentId == null)
+              .Select(o => new General.TabletopCharacterSkill() // Select General Skills
+              {
+                  Id = o.Id,
+                  LevelId = o.LevelId,
+                  Name = o.Name,
+                  Description = o.Description,
+                  CategoryId = o.TabletopCharacterCategoryId,
+                  CharacterCount = o.TabletopCharacterSkills.Count(f => f.IsActive &&
+                        f.TabletopSkill.IsActive && f.TabletopCharacter.IsActive),
+                  ChildSkills = o.ChildSkills.Where(s => s.IsActive).Select(s => new General.TabletopCharacterSkill() // Select Specialization Skills 
+                  {
+                      Description = s.Description,
+                      Id = s.Id,
+                      LevelId = s.LevelId,
+                      Name = s.Name,
+                      ParentId = s.ParentId,
+                      CategoryId = s.TabletopCharacterCategoryId,
+                      CharacterCount = s.TabletopCharacterSkills.Count(f => f.IsActive &&
+                          f.TabletopSkill.IsActive && f.TabletopCharacter.IsActive),
+                      ChildSkills = s.ChildSkills.Where(e => e.IsActive).Select(e => new General.TabletopCharacterSkill() // Select Expertise Skills
+                      {
+                          Id = e.Id,
+                          Description = e.Description,
+                          Name = e.Name,
+                          LevelId = e.LevelId,
+                          ParentId = e.ParentId,
+                          CategoryId = e.TabletopCharacterCategoryId,
+                          CharacterCount = e.TabletopCharacterSkills.Count(f => f.IsActive &&
+                              f.TabletopSkill.IsActive && f.TabletopCharacter.IsActive),
+                          ChildSkills = e.ChildSkills.Where(m => m.IsActive).Select(m => new General.TabletopCharacterSkill() // Select Method Skills
+                          {
+                              Description = m.Description,
+                              Id = m.Id,
+                              LevelId = m.LevelId,
+                              ParentId = m.ParentId,
+                              Name = m.Name,
+                              CategoryId = m.TabletopCharacterCategoryId,
+                              CharacterCount = m.TabletopCharacterSkills.Count(f => f.IsActive &&
+                                    f.TabletopSkill.IsActive && f.TabletopCharacter.IsActive),
+                          }).OrderBy(m => m.Name).ToList()
+                      }).OrderBy(e => e.Name).ToList()
+                  }).OrderBy(s => s.Name).ToList()
+              }).OrderBy(o => o.LevelId).ThenBy(o => o.Name)
+              .ToListAsync();
+            return skills;
         }
 
         public async Task<General.TabletopSettingsView> GetTabletopSetingsAsync() 
@@ -1735,10 +1802,13 @@ namespace RomanHuntWebsite.Server
                 }).OrderBy(o => o.TabletopCharacterCategoryId).ThenBy(o => o.Tier).ThenBy(o => o.Name)
                 .ToListAsync();
 
+            var skills = await GetSkillsAsync();
+
             var detail = new TabletopSettingsDetail() 
             {
                 Factions =  factions,
-                Powers = powers
+                Powers = powers,
+                Skills = skills
             };
            
             return new TabletopSettingsView()
@@ -1872,6 +1942,283 @@ namespace RomanHuntWebsite.Server
 
                     _dataContext.TabletopFactions.Add(newEntity);
                 }
+
+                ////
+
+                var activeSkills = await _dataContext.TabletopSkills
+                    .Where(o => o.IsActive)
+                    .ToListAsync();
+
+                var flattenedSavingSkills = new List<TabletopCharacterSkill>();
+
+                var savingGeneralSkills = detail.Skills.Select(o => new TabletopCharacterSkill()
+                {
+                    Description = o.Description,
+                    Id = o.Id,
+                    LevelId = o.LevelId,
+                    Name = o.Name,
+                    CategoryId = o.CategoryId,
+                }).ToList();
+                var savingSpecializationSkills = detail.Skills.SelectMany(o => o.ChildSkills.Select(s => new TabletopCharacterSkill()
+                {
+                    Description = s.Description,
+                    Id = s.Id,
+                    LevelId = s.LevelId,
+                    Name = s.Name,
+                    ParentId = s.ParentId,
+                    CategoryId = o.CategoryId,
+                })).ToList();
+                var savingExpertiseSkills = detail.Skills.SelectMany(o => o.ChildSkills.SelectMany(s => s.ChildSkills.Select(e => new TabletopCharacterSkill()
+                {
+                    Description = e.Description,
+                    Id = e.Id,
+                    LevelId = e.LevelId,
+                    Name = e.Name,
+                    ParentId = e.ParentId,
+                    CategoryId = o.CategoryId,
+                }))).ToList();
+                var savingMethodSkills = detail.Skills.SelectMany(o => o.ChildSkills
+                    .SelectMany(s => s.ChildSkills.SelectMany(e => e.ChildSkills.Select(m => new TabletopCharacterSkill()
+                    {
+                        Description = m.Description,
+                        Id = m.Id,
+                        LevelId = m.LevelId,
+                        Name = m.Name,
+                        ParentId = m.ParentId,
+                        CategoryId = o.CategoryId,
+                    })))).ToList();
+
+                flattenedSavingSkills.AddRange(savingGeneralSkills);
+                flattenedSavingSkills.AddRange(savingSpecializationSkills);
+                flattenedSavingSkills.AddRange(savingExpertiseSkills);
+                flattenedSavingSkills.AddRange(savingMethodSkills);
+
+                var savingSkillIds = flattenedSavingSkills.Select(o => o.Id).ToList();
+
+                var activeSkillIds = activeSkills.Select(o => o.Id).ToList();
+
+                activeSkills.ForEach(o =>
+                {
+                    if (savingSkillIds.Contains(o.Id) == false)
+                    {
+                        o.IsActive = false;
+                    }
+                    else
+                    {
+                        var match = flattenedSavingSkills.Find(f => f.Id == o.Id);
+
+                        if (match!.Description != o.Description)
+                        {
+                            o.Description = match.Description;
+                        }
+                        if (match!.Name != o.Name)
+                        {
+                            o.Name = match.Name ?? string.Empty;
+                        }
+                        if (match!.LevelId != o.LevelId)
+                        {
+                            o.LevelId = match.LevelId;
+                        }
+                        if (match!.ParentId != o.ParentId)
+                        {
+                            o.ParentId = match.ParentId;
+                        }
+                        if (match!.CategoryId != o.TabletopCharacterCategoryId)
+                        {
+                            o.TabletopCharacterCategoryId = match.CategoryId;
+                        }
+                    }
+                });
+
+                void processDescendingSkills(TabletopCharacterSkill skill, bool createNewEntity,
+                    Data.Models.TabletopSkill? parentEntity)
+                {
+
+                    // Skill starts as general; no parent;
+
+                    if (createNewEntity == true) // If skill is new, create it and then create entities for all descendants
+                    {
+                        var newEntity = new Data.Models.TabletopSkill()
+                        {
+                            DateCreated = now,
+                            Description = skill.Description,
+                            IsActive = true,
+                            Name = skill.Name ?? string.Empty,
+                            CreatedBy = detail.UserId ?? 0,
+                            LevelId = skill.LevelId,
+                            Parent = parentEntity,
+                            TabletopCharacterCategoryId = skill.CategoryId
+                        };
+                        _dataContext.TabletopSkills.Add(newEntity);
+
+                        foreach (var childSkill in skill.ChildSkills)
+                        {
+                            processDescendingSkills(childSkill, true, newEntity);
+                        }
+                    }
+                    else // If checking an existing skill for new descendants
+                    {
+                        // General skill must already exist
+
+                        var existingEntity = activeSkills.Find(o => o.Id == skill.Id); 
+
+                        // Run through specializations
+                        foreach (var childSkill in skill.ChildSkills) // Run through children; 
+                        {
+                            if (activeSkillIds.Contains(childSkill.Id ?? 0) == false) // If a child is new, all subsequent levels must be created 
+                            {
+                                // If specialization is new, pass in the general Entity
+                                processDescendingSkills(childSkill, true, existingEntity);
+                            }
+                            else
+                            {
+                                processDescendingSkills(childSkill, false, existingEntity);
+                            }
+                        }
+                    }
+                }
+
+                foreach (var generalSkill in detail.Skills)
+                {
+                    if (activeSkillIds.Contains(generalSkill.Id ?? 0) == false)
+                    {
+                        // Save new general skills and their children
+                        /*
+                        var newGeneralEntity = new Data.Models.TabletopSkill()
+                        {
+                            DateCreated = now,
+                            Description = generalSkill.Description,
+                            IsActive = true,
+                            Name = generalSkill.Name ?? string.Empty,
+                            CreatedBy = detail.UserId ?? 0,
+                            LevelId = generalSkill.LevelId,
+                            ParentId = null,
+                            TabletopCharacterCategoryId = generalSkill.CategoryId
+                        };
+                        */
+//                        _dataContext.TabletopSkills.Add(newGeneralEntity);
+
+                        processDescendingSkills(generalSkill, true, null);
+                    }
+                    else
+                    {
+                        // General skill already exists, but children need to be checked
+
+//                        var existingGeneralEntity = activeSkills.FirstOrDefault(o => o.Id == generalSkill.Id);
+
+                        processDescendingSkills(generalSkill, false, null);
+                    }
+                }
+                /*
+                foreach (var generalSkill in detail.Skills) 
+                {
+                    if (activeSkillIds.Contains(generalSkill.Id ?? 0) == false)
+                    {
+                        // Save new general skills and their children
+
+                        var newGeneralEntity = new Data.Models.TabletopSkill()
+                        {
+                            DateCreated = now,
+                            Description = generalSkill.Description,
+                            IsActive = true,
+                            Name = generalSkill.Name ?? string.Empty,
+                            CreatedBy = detail.UserId ?? 0,
+                            LevelId = generalSkill.LevelId,
+                            ParentId = null,
+                            TabletopCharacterCategoryId = generalSkill.CategoryId
+                        };
+
+                        _dataContext.TabletopSkills.Add(newGeneralEntity);
+
+                        foreach (var specializedSkill in generalSkill.ChildSkills)
+                        {
+                            var newSpecializedEntity = new Data.Models.TabletopSkill()
+                            {
+                                DateCreated = now,
+                                Description = specializedSkill.Description,
+                                IsActive = true,
+                                Name = specializedSkill.Name ?? string.Empty,
+                                CreatedBy = detail.UserId ?? 0,
+                                LevelId = specializedSkill.LevelId,
+                                Parent = newGeneralEntity,
+                                TabletopCharacterCategoryId = specializedSkill.CategoryId
+                            };
+                            _dataContext.TabletopSkills.Add(newSpecializedEntity);
+
+                            foreach (var expertiseSkill in specializedSkill.ChildSkills)
+                            {
+                                var newExpertiseEntity = new Data.Models.TabletopSkill()
+                                {
+                                    DateCreated = now,
+                                    Description = expertiseSkill.Description,
+                                    IsActive = true,
+                                    Name = expertiseSkill.Name ?? string.Empty,
+                                    CreatedBy = detail.UserId ?? 0,
+                                    LevelId = expertiseSkill.LevelId,
+                                    Parent = newSpecializedEntity,
+                                    TabletopCharacterCategoryId = expertiseSkill.CategoryId
+                                };
+                                _dataContext.TabletopSkills.Add(newExpertiseEntity);
+
+                                foreach (var methodSkill in expertiseSkill.ChildSkills)
+                                {
+                                    var newMethodEntity = new Data.Models.TabletopSkill()
+                                    {
+                                        DateCreated = now,
+                                        Description = methodSkill.Description,
+                                        IsActive = true,
+                                        Name = methodSkill.Name ?? string.Empty,
+                                        CreatedBy = detail.UserId ?? 0,
+                                        LevelId = methodSkill.LevelId,
+                                        Parent = newExpertiseEntity,
+                                        TabletopCharacterCategoryId = methodSkill.CategoryId
+                                    };
+                                    _dataContext.TabletopSkills.Add(newMethodEntity);
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        foreach(var specializedSkill in generalSkill.ChildSkills)
+                        {
+                            if (activeSkillIds.Contains(specializedSkill.Id ?? 0) == false)
+                            {
+                                // Save new specialized skills and their children for existing general skills
+                            }
+                            else
+                            {
+
+                            }
+
+
+                        }
+                    }
+                }
+
+
+
+
+
+
+                foreach (var skill in flattenedSavingSkills.Where(o => activeSkillIds.Contains(o.Id ?? 0) == false))
+                {
+                    var newEntity = new Data.Models.TabletopSkill()
+                    {
+                        DateCreated = now,
+                        Description = skill.Description,
+                        IsActive = true,
+                        Name = skill.Name ?? string.Empty,
+                        CreatedBy = detail.UserId ?? 0,
+                        LevelId = skill.LevelId,
+                        ParentId = skill.ParentId,
+                        TabletopCharacterCategoryId = skill.CategoryId
+                    };
+
+                    _dataContext.TabletopSkills.Add(newEntity);
+                }
+                */
+                ////
 
                 await _dataContext.SaveChangesAsync();
             }

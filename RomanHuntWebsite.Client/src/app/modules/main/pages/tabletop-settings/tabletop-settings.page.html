@@ -8,6 +8,9 @@
       <div class="mx-3">|</div>
       <div class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.powers"
            (click)="setActiveTab(tabs.powers)">Powers</div>
+      <div class="mx-3">|</div>
+      <div class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.skills"
+           (click)="setActiveTab(tabs.skills)">Skills</div>
     </div>
     <div *ngIf="errorMessage" class="text-center m-3 fst-italic">
       {{errorMessage}}
@@ -28,7 +31,7 @@
           <div *ngIf="factions.length > 0" class="powers-scroll-container">
             <div class="d-flex mx-3 flex-nowrap sticky-top powers-header py-0">
               <div class="col-name text-center fw-bold">
-                 Name
+                Name
               </div>
               <div class="col-desc text-center fw-bold">
                 Faction Description
@@ -57,7 +60,7 @@
                   <span class="me-3">
                     {{faction.value.characterCount}}
                   </span>
-                  <button type="button" class="fa-solid fa-x close-x ms-auto" [disabled]="!activeUserId" title="Remove faction" (click)="removeFaction(faction.value, i)"
+                  <button *ngIf="faction.value.characterCount === 0" type="button" class="fa-solid fa-x close-x ms-auto" [disabled]="!activeUserId" title="Remove faction" (click)="removeFaction(faction.value, i)"
                           aria-label="Close"></button>
                 </div>
               </div>
@@ -183,7 +186,7 @@
                   <span class="me-3">
                     {{power.value.characterCount}}
                   </span>
-                  <button type="button" class="fa-solid fa-x close-x ms-auto" [disabled]="!activeUserId" title="Remove power" (click)="removePower(power.value, i)"
+                  <button *ngIf="power.value.characterCount === 0" type="button" class="fa-solid fa-x close-x ms-auto" [disabled]="!activeUserId" title="Remove power" (click)="removePower(power.value, i)"
                           aria-label="Close"></button>
                 </div>
               </div>
@@ -192,6 +195,131 @@
         </div>
       </div>
     </div>
+
+    <div *ngIf="activeTab === tabs.skills" class="flex-grow-1">
+      <h3 class="text-white text-center">Skills</h3>
+      <div class="mt-2 d-flex align-items-center">
+        <button class="user-menu-button mx-3 px-2 py-1" type="submit" [disabled]="model.invalid || confirming || !activeUserId || !model.dirty">Save</button>
+        <button class="user-menu-button px-2 py-1" type="button" [disabled]="!activeUserId" (click)="createSkill(skillLevels.General, null)">New Skill (General)</button>       
+      </div>
+      <div class="mt-5">
+        <div formArrayName="skills">
+          <div *ngIf="skills.length === 0" class="text-center mt-3 fst-italic">
+            No skills have been created yet.
+          </div>
+          <div *ngIf="skills.length > 0" class="powers-scroll-container">
+            <div class="d-flex mx-3 flex-nowrap sticky-top powers-header py-0">
+              <div class="col-name text-center fw-bold">
+                General Skill Name
+              </div>
+              <div class="col-desc text-center fw-bold">
+                General Skill Description
+              </div>
+              <div class="col-name text-center fw-bold">
+                Category
+              </div>
+              <div class="col-count text-center fw-bold">
+                # Characters
+              </div>
+            </div>
+
+            <div *ngFor="let skill of fs; let generalIndex = index"
+                 [formGroupName]="generalIndex">
+
+              <div class="mx-3 mt-3 py-3">
+                <div class="d-flex flex-nowrap">
+                  <div class="col-name">
+                    <div class="d-flex align-items-center justify-content-center flex-column">
+                      <input class="user-input w-100" id="name"
+                             type="text"
+                             formControlName="name"
+                             [readonly]="!activeUserId"
+                             placeholder="Enter Name"
+                             required>
+                      <button class="user-menu-button px-2 mt-3 py-1" type="button" [disabled]="!activeUserId"
+                              (click)="createSkill(skillLevels.Specialization, skill.value.id, generalIndex)">New Skill (Specialization)</button>
+                    </div>
+
+
+                  </div>
+                  <div class="col-desc">
+                    <textarea class="user-input w-100" formControlName="description" rows="4" [readonly]="!activeUserId"
+                              placeholder="Enter Description" id="description"></textarea>
+                  </div>
+                  <div class="col-name" style="position:relative;">
+                    <select class="form-select user-input pe-4 h-100" data-bs-theme="dark"
+                            [id]="'skill-category-' + generalIndex"
+                            [attr.disabled]="!activeUserId ? true : null"
+                            formControlName="categoryId">
+                      <option *ngFor="let category of categoryOptions" [ngValue]="category.id">
+                        {{ category.name }}
+                      </option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down select-arrow"></i>
+                  </div>
+                  <div class="col-count text-center d-flex align-items-center">
+                    <span class="me-3">
+                      {{skill.value.characterCount}}
+                    </span>
+                    <button *ngIf="skill.value.characterCount === 0" type="button" class="fa-solid fa-x close-x ms-auto" [disabled]="!activeUserId" title="Remove skill" (click)="removeSkill(skill.value, generalIndex, null, null, null)"
+                            aria-label="Close"></button>
+                  </div>
+                </div>
+
+                <div>
+
+                  <div *ngFor="let specializationSkill of skill.controls.childSkills.controls; let specializationIndex = index" [formGroupName]="specializationIndex">
+                    <div class="me-3 ms-4 mt-3 py-3">
+                      <div class="d-flex flex-nowrap">
+                        <div class="col-name">
+                          <div class="d-flex align-items-center justify-content-center flex-column">
+                            <input class="user-input w-100" id="name"
+                                   type="text"
+                                   formControlName="name"
+                                   [readonly]="!activeUserId"
+                                   placeholder="Enter Name"
+                                   required>
+                            <button class="user-menu-button px-2 mt-3 py-1" type="button" [disabled]="!activeUserId"
+                                    (click)="createSkill(skillLevels.Expertise, skill.value.id, generalIndex, specializationIndex)">
+                              New Skill (Expertise)
+                            </button>
+                          </div>
+
+
+                        </div>
+                        <div class="col-desc">
+                          <textarea class="user-input w-100" formControlName="description" rows="4" [readonly]="!activeUserId"
+                                    placeholder="Enter Description" id="description"></textarea>
+                        </div>
+                        <div class="col-count text-center d-flex align-items-center">
+                          <span class="me-3">
+                            {{specializationSkill.value.characterCount}}
+                          </span>
+                          <button *ngIf="specializationSkill.value.characterCount === 0" type="button" class="fa-solid fa-x close-x ms-auto" [disabled]="!activeUserId" title="Remove skill" (click)="removeSkill(skill.value, generalIndex, specializationIndex, null, null)"
+                                  aria-label="Close"></button>
+                        </div>
+                      </div>
+                    </div>
+
+
+                  </div>
+
+
+                </div>
+
+
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+
+
   </form>
 </div>
 

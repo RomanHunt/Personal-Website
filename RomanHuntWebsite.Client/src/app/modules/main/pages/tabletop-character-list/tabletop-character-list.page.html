@@ -1,7 +1,7 @@
 <div *ngIf="!loaded" class="justify-content-center align-items-center h-100 d-flex">
   <div class="spinner"></div>
 </div>
-<div *ngIf="loaded" class="hero-section flex-grow-1" style="overflow-y: hidden">
+<div *ngIf="loaded" class="hero-section flex-grow-1 primary-text" style="overflow-y: hidden">
   <div *ngIf="errorMessage" class="text-center m-3 fst-italic">
     {{errorMessage}}
   </div>
@@ -10,7 +10,7 @@
       <button class="user-menu-button px-2 py-1" type="button" [disabled]="!activeUserId" (click)="createCharacter()">New Character</button>
     </div>
     <div class="mt-5">
-      <div *ngIf="characters.length === 0" class="text-center mt-3 fst-italic primary-text">
+      <div *ngIf="characters.length === 0" class="text-center mt-3 fst-italic">
         No characters have been created yet.
       </div>
       <div *ngIf="characters.length > 0" class="powers-scroll-container">
@@ -66,52 +66,54 @@
         </div>
         <div *ngFor="let character of characters; let i = index">
           <div class="d-flex mx-3 mt-2 flex-nowrap">
-            <div class="col-name d-flex align-items-center">
-              {{character.name}}
+            <div class="col-name d-flex align-items-center justify-content-center">
+              <a href="/crew-lounge/tabletop-characters/{{character.id}}">
+                {{character.name}}
+              </a>
             </div>
-            <div class="col-name d-flex align-items-center">
+            <div class="col-name d-flex align-items-center justify-content-center">
               {{character.gender}}
             </div>
-            <div class="col-name d-flex align-items-center">
+            <div class="col-name d-flex align-items-center justify-content-center">
               {{character.level}}
             </div>
-            <div class="col-name d-flex align-items-center">
+            <div class="col-name d-flex align-items-center justify-content-center">
               {{character.age}}
             </div>
-            <div class="col-name d-flex align-items-center">
+            <div class="col-name d-flex align-items-center justify-content-center">
               {{character.species}}
             </div>
-            <div class="col-name d-flex align-items-center">
+            <div class="col-name d-flex align-items-center justify-content-center">
               {{character.playerName}}
             </div>
-            <div class="col-name d-flex align-items-center">
+            <div class="col-name d-flex align-items-center justify-content-center">
               {{character.strength}}
             </div>
-            <div class="col-name d-flex align-items-center">
+            <div class="col-name d-flex align-items-center justify-content-center">
               {{character.dexterity}}
             </div>
-            <div class="col-name d-flex align-items-center">
+            <div class="col-name d-flex align-items-center justify-content-center">
               {{character.vitality}}
             </div>
-            <div class="col-name d-flex align-items-center">
+            <div class="col-name d-flex align-items-center justify-content-center">
               {{character.logic}}
             </div>
-            <div class="col-name d-flex align-items-center">
+            <div class="col-name d-flex align-items-center justify-content-center">
               {{character.wit}}
             </div>
-            <div class="col-name d-flex align-items-center">
+            <div class="col-name d-flex align-items-center justify-content-center">
               {{character.willpower}}
             </div>
-            <div class="col-name d-flex align-items-center">
+            <div class="col-name d-flex align-items-center justify-content-center">
               {{character.charisma}}
             </div>
-            <div class="col-name d-flex align-items-center">
+            <div class="col-name d-flex align-items-center justify-content-center">
               {{character.empathy}}
             </div>
-            <div class="col-name d-flex align-items-center">
+            <div class="col-name d-flex align-items-center justify-content-center">
               {{character.resolution}}
             </div>
-            <div class="col-name d-flex align-items-center">
+            <div class="col-name d-flex align-items-center justify-content-center">
               {{character.createdOn | date: 'M/d/yyyy, h:mm a'}}
             </div>
           </div>

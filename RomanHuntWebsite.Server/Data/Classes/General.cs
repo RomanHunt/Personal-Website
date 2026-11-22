@@ -322,6 +322,7 @@ namespace RomanHuntWebsite.Server.General
         public List<General.KeyValue> Users { get; set; }
         public List<TabletopCharacterSpeciesCategory> Species { get; set; }
         public List<TabletopPower> Powers { get; set; }
+        public List<TabletopCharacterSkill> Skills { get; set; }
 
         public TabletopCharacterView()
         {
@@ -329,6 +330,7 @@ namespace RomanHuntWebsite.Server.General
             this.Users = new List<General.KeyValue>();
             this.Species = new List<TabletopCharacterSpeciesCategory>();
             this.Powers = new List<TabletopPower>();
+            this.Skills = new List<TabletopCharacterSkill>();
         }
     }
 
@@ -380,6 +382,7 @@ namespace RomanHuntWebsite.Server.General
         public List<string> NegativeSocialTraits { get; set; }
         public List<int> PowerIds { get; set; }
         public List<int> FactionIds { get; set; }
+        public List<int> SkillIds { get; set; }
         public int Inspiration { get; set; }
         public List<TabletopCharacterItem> Items { get; set; }
         public List<General.TabletopCharacterSpecialPool> SpecialPools { get; set; }
@@ -421,6 +424,7 @@ namespace RomanHuntWebsite.Server.General
             this.Archetypes = new List<string>();
             this.PowerIds = new List<int>();
             this.FactionIds = new List<int>();
+            this.SkillIds = new List<int>();
         }
 
     }
@@ -494,18 +498,18 @@ namespace RomanHuntWebsite.Server.General
     [ExportTsInterface]
     public class TabletopCharacterSkill
     {
-        public string? SkillName { get; set; }
-        public string? SkillParent { get; set; }
-        public int SkillLevelId { get; set; }
-    }
+        public int? Id { get; set; }
+        public string? Name { get; set; }
+        public List<TabletopCharacterSkill> ChildSkills { get; set; }
+        public int? ParentId { get; set; }
+        public int LevelId { get; set; }
+        public string? Description { get; set; }
+        public int CategoryId { get; set; }
+        public int CharacterCount { get; set; }
 
-    public class TabletopCharacterSkillWrapper
-    {
-        public List<TabletopCharacterSkill> Skills { get; set; }
-
-        public TabletopCharacterSkillWrapper()
+        public TabletopCharacterSkill()
         {
-            this.Skills = new List<TabletopCharacterSkill>();
+            this.ChildSkills = new List<TabletopCharacterSkill>();
         }
     }
 
@@ -561,12 +565,14 @@ namespace RomanHuntWebsite.Server.General
     {
         public List<TabletopFaction> Factions { get; set; }
         public List<TabletopPower> Powers { get; set; }
+        public List<TabletopCharacterSkill> Skills { get; set; }
         public int? UserId { get; set; }
 
         public TabletopSettingsDetail()
         {
             this.Factions = new List<TabletopFaction>();
             this.Powers = new List<TabletopPower>();
+            this.Skills = new List<TabletopCharacterSkill>();
         }
     }
 
