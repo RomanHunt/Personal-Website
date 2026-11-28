@@ -729,6 +729,49 @@ html, body {
   color: inherit;
 }
 
+.skill-details {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 300ms ease, opacity 300ms ease;
+  opacity: 0;
+}
+
+  .skill-details.expanded {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+.skill-details-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.hide-keep-space{
+   visibility: hidden;
+   pointer-events: none;
+   cursor: none;
+}
+
+.level-up-modal {
+  width: 1000px;
+  height: 500px;
+  border: solid 2px $primary-text;
+  color: $primary-text;
+  background-color: $primary-bg;
+}
+
+.stress-label{
+    width: 60px;
+}
+
+.pool-label{
+    width: 85px;
+}
+
+.effect-wrapper {
+  height: calc(100vh - 320px); /* Strictly fills the exact remaining screen height */
+  height: calc(100dvh - 320px); /* Strictly fills the exact remaining screen height */
+}
 
 // --- Desktop & Mobile Display Toggling ---
 

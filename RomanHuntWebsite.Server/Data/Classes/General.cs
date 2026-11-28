@@ -323,6 +323,7 @@ namespace RomanHuntWebsite.Server.General
         public List<TabletopCharacterSpeciesCategory> Species { get; set; }
         public List<TabletopPower> Powers { get; set; }
         public List<TabletopCharacterSkill> Skills { get; set; }
+        public List<General.KeyValue> Templates { get; set; }
 
         public TabletopCharacterView()
         {
@@ -331,6 +332,7 @@ namespace RomanHuntWebsite.Server.General
             this.Species = new List<TabletopCharacterSpeciesCategory>();
             this.Powers = new List<TabletopPower>();
             this.Skills = new List<TabletopCharacterSkill>();
+            this.Templates = new List<KeyValue>();
         }
     }
 
@@ -372,7 +374,7 @@ namespace RomanHuntWebsite.Server.General
         public int PhysicalPoolMax { get; set; }
         public int MentalPoolMax { get; set; }
         public int SocialPoolMax { get; set; }
-        public List<string> Templates { get; set; }
+        public List<int> TemplateIds { get; set; }
         public List<string> Archetypes { get; set; }
         public List<string> PositivePhysicalTraits { get; set; }
         public List<string> NegativePhysicalTraits { get; set; }
@@ -403,6 +405,7 @@ namespace RomanHuntWebsite.Server.General
         public int MentalPointsPerLevel { get; set; }
         public string? Notes { get; set; }
         public int CurrentUserId { get; set; }
+        public int BonusCategoryId { get; set; }
 
         public TabletopCharacterDetail()
         {
@@ -414,7 +417,7 @@ namespace RomanHuntWebsite.Server.General
             this.SocialSkills = new List<TabletopCharacterSkill>();
             this.Items = new List<TabletopCharacterItem>();
             this.SpecialPools = new List<TabletopCharacterSpecialPool>();
-            this.Templates = new List<string>();
+            this.TemplateIds = new List<int>();
             this.NegativeMentalTraits = new List<string>();
             this.NegativePhysicalTraits = new List<string>();
             this.NegativeSocialTraits = new List<string>();
@@ -536,7 +539,7 @@ namespace RomanHuntWebsite.Server.General
     public class TabletopCharacterSave
     {
         public string? ErrorMessage { get; set; }
-        public int? CharacterId { get; set; }
+        public TabletopCharacterDetail? Detail { get; set; }
     }
 
     [ExportTsInterface]

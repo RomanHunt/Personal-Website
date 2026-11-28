@@ -1107,6 +1107,11 @@ namespace RomanHuntWebsite.Server
                     entity.Inspiration = detail.Inspiration;
                     if (save == false) { save = true; }
                 }
+                if (detail.BonusCategoryId != entity.BonusCategoryId)
+                {
+                    entity.BonusCategoryId = detail.BonusCategoryId;
+                }
+
                 if (detail.IsMale != entity.IsMale)
                 {
                     entity.IsMale = detail.IsMale;
@@ -1296,7 +1301,7 @@ namespace RomanHuntWebsite.Server
                     entity.Strength = detail.Strength;
                     if (save == false) { save = true; }
                 }
-                var templatesSer = JsonConvert.SerializeObject(detail.Templates);
+                var templatesSer = JsonConvert.SerializeObject(detail.TemplateIds);
                 if (templatesSer != entity.Templates)
                 {
                     entity.Templates = templatesSer;
@@ -1324,7 +1329,6 @@ namespace RomanHuntWebsite.Server
                     entity.DateUpdated = now;
 
                     await _dataContext.SaveChangesAsync();
-                    result.CharacterId = entity.Id;                  
                 }
 
                 var saveExtras = false;
@@ -1335,7 +1339,7 @@ namespace RomanHuntWebsite.Server
 
                 existingPowers.ForEach(o =>
                 {
-                    if (detail.PowerIds.Contains(o.Id) == false)
+                    if (detail.PowerIds.Contains(o.TabletopPowerId) == false)
                     {
                         o.IsActive = false;
 
@@ -1347,7 +1351,7 @@ namespace RomanHuntWebsite.Server
                 });
 
 
-                var existingPowerIds = existingPowers.Select(o => o.Id).ToList();
+                var existingPowerIds = existingPowers.Select(o => o.TabletopPowerId).ToList();
                 var newPowerEntities = new List<Data.Models.TabletopCharacterPower>();
                 foreach (var powerId in detail.PowerIds.Where(o => existingPowerIds.Contains(o) == false))
                 {
@@ -1372,7 +1376,7 @@ namespace RomanHuntWebsite.Server
 
                 existingFactions.ForEach(o =>
                 {
-                    if (detail.FactionIds.Contains(o.Id) == false)
+                    if (detail.FactionIds.Contains(o.TabletopFactionId) == false)
                     {
                         o.IsActive = false;
 
@@ -1383,7 +1387,7 @@ namespace RomanHuntWebsite.Server
                     }
                 });
 
-                var existingFactionIds = existingFactions.Select(o => o.Id).ToList();
+                var existingFactionIds = existingFactions.Select(o => o.TabletopFactionId).ToList();
                 var newFactionEntities = new List<Data.Models.TabletopCharacterFaction>();
                 foreach (var factionId in detail.FactionIds.Where(o => existingFactionIds.Contains(o) == false))
                 {
@@ -1410,7 +1414,7 @@ namespace RomanHuntWebsite.Server
 
                 existingSkills.ForEach(o =>
                 {
-                    if (detail.SkillIds.Contains(o.Id) == false)
+                    if (detail.SkillIds.Contains(o.TabletopSkillId) == false)
                     {
                         o.IsActive = false;
 
@@ -1421,7 +1425,7 @@ namespace RomanHuntWebsite.Server
                     }
                 });
 
-                var existingSkillIds = existingSkills.Select(o => o.Id).ToList();
+                var existingSkillIds = existingSkills.Select(o => o.TabletopSkillId).ToList();
                 var newSkillEntities = new List<Data.Models.TabletopCharacterSkill>();
                 foreach (var skillId in detail.SkillIds.Where(o => existingSkillIds.Contains(o) == false))
                 {
@@ -1466,12 +1470,14 @@ namespace RomanHuntWebsite.Server
                 result.ErrorMessage = $"An error occurred while attempting to save the character: {ex.Message}";
             }
 
+
+            result.Detail = await GetTabletopCharacterDetailAsync(entity?.Id);
+
             return result;
         }
 
-        public async Task<General.TabletopCharacterView> GetTabletopCharacterViewAsync(int? characterId)
+        private async Task<General.TabletopCharacterDetail> GetTabletopCharacterDetailAsync(int? characterId)
         {
-            var result = new General.TabletopCharacterView();
             General.TabletopCharacterDetail? detail;
 
             if (characterId == null)
@@ -1505,7 +1511,11 @@ namespace RomanHuntWebsite.Server
                         Factions = o.TabletopCharacterFactions
                            .Where(f => f.IsActive)
                            .Select(f => f.TabletopFactionId)
-                           .ToList()
+                           .ToList(),
+                        Skills = o.TabletopCharacterSkills
+                            .Where(s => s.IsActive)
+                            .Select(s =>  s.TabletopSkillId)
+                            .ToList()
                     }).FirstOrDefaultAsync();
 
                 if (characterQuery == null)
@@ -1549,7 +1559,9 @@ namespace RomanHuntWebsite.Server
                     Strength = characterQuery.Character.Strength,
                     SocialStressNonlethal = characterQuery.Character.SocialStressNonlethal,
                     PowerIds = characterQuery.Powers,
-                    FactionIds = characterQuery.Factions
+                    FactionIds = characterQuery.Factions,
+                    BonusCategoryId = characterQuery.Character.BonusCategoryId,
+                    SkillIds = characterQuery.Skills
                 };
 
                 if (string.IsNullOrWhiteSpace(characterQuery.Character.Items) == false)
@@ -1572,10 +1584,10 @@ namespace RomanHuntWebsite.Server
 
                 if (string.IsNullOrWhiteSpace(characterQuery.Character.Templates) == false)
                 {
-                    var deser = JsonConvert.DeserializeObject<List<string>>(characterQuery.Character.Templates);
+                    var deser = JsonConvert.DeserializeObject<List<int>>(characterQuery.Character.Templates);
                     if (deser != null)
                     {
-                        detail.Templates = deser;
+                        detail.TemplateIds = deser;
                     }
                 }
 
@@ -1612,7 +1624,7 @@ namespace RomanHuntWebsite.Server
                     var deser = JsonConvert.DeserializeObject<TabletopCharacterSpecialPoolWrapper>(characterQuery.Character.SpecialPools);
                     if (deser != null)
                     {
-                        detail.SpecialPools = deser.Pools;
+                        detail.SpecialPools = deser.Pools.OrderBy(o => o.Name).ToList();                        
                     }
                 }
 
@@ -1671,7 +1683,15 @@ namespace RomanHuntWebsite.Server
                 }
             }
 
-            result.Detail = detail;
+            return detail;
+        }
+
+        public async Task<General.TabletopCharacterView> GetTabletopCharacterViewAsync(int? characterId)
+        {
+            var result = new General.TabletopCharacterView();
+           
+
+            result.Detail = await GetTabletopCharacterDetailAsync(characterId);
 
             var users = await _dataContext.Users
                 .Where(o => o.IsActive)
@@ -1716,7 +1736,35 @@ namespace RomanHuntWebsite.Server
 
             result.Skills = await GetSkillsAsync();
             result.Powers = powers;
+
+            result.Templates = GetTemplates();
+
             return result;
+        }
+
+        private List<KeyValue> GetTemplates()
+        {
+            return new List<KeyValue>()
+            {
+                new KeyValue(){ Id = (int)EnumsStatic.TabletopCharacterTemplate.Amber, Name = "Amber" },
+                new KeyValue(){ Id = (int)EnumsStatic.TabletopCharacterTemplate.AmberPure, Name = "Amber (Pure)" },
+                new KeyValue(){ Id = (int)EnumsStatic.TabletopCharacterTemplate.Amethyst, Name = "Amethyst" },
+                new KeyValue(){ Id = (int)EnumsStatic.TabletopCharacterTemplate.AmethystPure, Name = "Amethyst (Pure)" },
+                new KeyValue(){ Id = (int)EnumsStatic.TabletopCharacterTemplate.Andarra, Name = "Andarra" },
+                new KeyValue(){ Id = (int)EnumsStatic.TabletopCharacterTemplate.AndarraPure, Name = "Andarra (Pure)" },
+                new KeyValue(){ Id = (int)EnumsStatic.TabletopCharacterTemplate.Arcanist, Name = "Arcanist" },
+                new KeyValue(){ Id = (int)EnumsStatic.TabletopCharacterTemplate.Diamond, Name = "Diamond" },
+                new KeyValue(){ Id = (int)EnumsStatic.TabletopCharacterTemplate.DiamondPure, Name = "Diamond (Pure)" },
+                new KeyValue(){ Id = (int)EnumsStatic.TabletopCharacterTemplate.Emerald, Name = "Emerald" },
+                new KeyValue(){ Id = (int)EnumsStatic.TabletopCharacterTemplate.EmeraldPure, Name = "Emerald (Pure)" },
+                new KeyValue(){ Id = (int)EnumsStatic.TabletopCharacterTemplate.Psychic, Name = "Psychic" },
+                new KeyValue(){ Id = (int)EnumsStatic.TabletopCharacterTemplate.Ruby, Name = "Ruby" },
+                new KeyValue(){ Id = (int)EnumsStatic.TabletopCharacterTemplate.RubyPure, Name = "Ruby (Pure)" },
+                new KeyValue(){ Id = (int)EnumsStatic.TabletopCharacterTemplate.Sapphire, Name = "Sapphire" },
+                new KeyValue(){ Id = (int)EnumsStatic.TabletopCharacterTemplate.Thelemar, Name = "Thelemar" },
+                new KeyValue(){ Id = (int)EnumsStatic.TabletopCharacterTemplate.Therianthrope, Name = "Therianthrope" },
+                new KeyValue(){ Id = (int)EnumsStatic.TabletopCharacterTemplate.Vampire, Name = "Vampire" },
+            };
         }
 
         private async Task<List<TabletopCharacterSkill>> GetSkillsAsync()
@@ -1942,9 +1990,7 @@ namespace RomanHuntWebsite.Server
 
                     _dataContext.TabletopFactions.Add(newEntity);
                 }
-
-                ////
-
+               
                 var activeSkills = await _dataContext.TabletopSkills
                     .Where(o => o.IsActive)
                     .ToListAsync();
@@ -2041,7 +2087,7 @@ namespace RomanHuntWebsite.Server
                         var newEntity = new Data.Models.TabletopSkill()
                         {
                             DateCreated = now,
-                            Description = skill.Description,
+                            Description = skill.Description ?? string.Empty,
                             IsActive = true,
                             Name = skill.Name ?? string.Empty,
                             CreatedBy = detail.UserId ?? 0,
@@ -2083,143 +2129,14 @@ namespace RomanHuntWebsite.Server
                     if (activeSkillIds.Contains(generalSkill.Id ?? 0) == false)
                     {
                         // Save new general skills and their children
-                        /*
-                        var newGeneralEntity = new Data.Models.TabletopSkill()
-                        {
-                            DateCreated = now,
-                            Description = generalSkill.Description,
-                            IsActive = true,
-                            Name = generalSkill.Name ?? string.Empty,
-                            CreatedBy = detail.UserId ?? 0,
-                            LevelId = generalSkill.LevelId,
-                            ParentId = null,
-                            TabletopCharacterCategoryId = generalSkill.CategoryId
-                        };
-                        */
-//                        _dataContext.TabletopSkills.Add(newGeneralEntity);
-
                         processDescendingSkills(generalSkill, true, null);
                     }
                     else
                     {
                         // General skill already exists, but children need to be checked
-
-//                        var existingGeneralEntity = activeSkills.FirstOrDefault(o => o.Id == generalSkill.Id);
-
                         processDescendingSkills(generalSkill, false, null);
                     }
-                }
-                /*
-                foreach (var generalSkill in detail.Skills) 
-                {
-                    if (activeSkillIds.Contains(generalSkill.Id ?? 0) == false)
-                    {
-                        // Save new general skills and their children
-
-                        var newGeneralEntity = new Data.Models.TabletopSkill()
-                        {
-                            DateCreated = now,
-                            Description = generalSkill.Description,
-                            IsActive = true,
-                            Name = generalSkill.Name ?? string.Empty,
-                            CreatedBy = detail.UserId ?? 0,
-                            LevelId = generalSkill.LevelId,
-                            ParentId = null,
-                            TabletopCharacterCategoryId = generalSkill.CategoryId
-                        };
-
-                        _dataContext.TabletopSkills.Add(newGeneralEntity);
-
-                        foreach (var specializedSkill in generalSkill.ChildSkills)
-                        {
-                            var newSpecializedEntity = new Data.Models.TabletopSkill()
-                            {
-                                DateCreated = now,
-                                Description = specializedSkill.Description,
-                                IsActive = true,
-                                Name = specializedSkill.Name ?? string.Empty,
-                                CreatedBy = detail.UserId ?? 0,
-                                LevelId = specializedSkill.LevelId,
-                                Parent = newGeneralEntity,
-                                TabletopCharacterCategoryId = specializedSkill.CategoryId
-                            };
-                            _dataContext.TabletopSkills.Add(newSpecializedEntity);
-
-                            foreach (var expertiseSkill in specializedSkill.ChildSkills)
-                            {
-                                var newExpertiseEntity = new Data.Models.TabletopSkill()
-                                {
-                                    DateCreated = now,
-                                    Description = expertiseSkill.Description,
-                                    IsActive = true,
-                                    Name = expertiseSkill.Name ?? string.Empty,
-                                    CreatedBy = detail.UserId ?? 0,
-                                    LevelId = expertiseSkill.LevelId,
-                                    Parent = newSpecializedEntity,
-                                    TabletopCharacterCategoryId = expertiseSkill.CategoryId
-                                };
-                                _dataContext.TabletopSkills.Add(newExpertiseEntity);
-
-                                foreach (var methodSkill in expertiseSkill.ChildSkills)
-                                {
-                                    var newMethodEntity = new Data.Models.TabletopSkill()
-                                    {
-                                        DateCreated = now,
-                                        Description = methodSkill.Description,
-                                        IsActive = true,
-                                        Name = methodSkill.Name ?? string.Empty,
-                                        CreatedBy = detail.UserId ?? 0,
-                                        LevelId = methodSkill.LevelId,
-                                        Parent = newExpertiseEntity,
-                                        TabletopCharacterCategoryId = methodSkill.CategoryId
-                                    };
-                                    _dataContext.TabletopSkills.Add(newMethodEntity);
-                                }
-                            }
-                        }
-                    }
-                    else
-                    {
-                        foreach(var specializedSkill in generalSkill.ChildSkills)
-                        {
-                            if (activeSkillIds.Contains(specializedSkill.Id ?? 0) == false)
-                            {
-                                // Save new specialized skills and their children for existing general skills
-                            }
-                            else
-                            {
-
-                            }
-
-
-                        }
-                    }
-                }
-
-
-
-
-
-
-                foreach (var skill in flattenedSavingSkills.Where(o => activeSkillIds.Contains(o.Id ?? 0) == false))
-                {
-                    var newEntity = new Data.Models.TabletopSkill()
-                    {
-                        DateCreated = now,
-                        Description = skill.Description,
-                        IsActive = true,
-                        Name = skill.Name ?? string.Empty,
-                        CreatedBy = detail.UserId ?? 0,
-                        LevelId = skill.LevelId,
-                        ParentId = skill.ParentId,
-                        TabletopCharacterCategoryId = skill.CategoryId
-                    };
-
-                    _dataContext.TabletopSkills.Add(newEntity);
-                }
-                */
-                ////
-
+                }           
                 await _dataContext.SaveChangesAsync();
             }
             catch (Exception ex)

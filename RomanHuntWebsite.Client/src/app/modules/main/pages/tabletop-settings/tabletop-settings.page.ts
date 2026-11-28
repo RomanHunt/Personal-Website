@@ -29,7 +29,6 @@ export class TabletopSettingsPage implements OnInit {
 
   factions: Models.TabletopFaction[] = [];
   powers: Models.TabletopPower[] = [];
-  skills: Models.TabletopCharacterSkill[] = [];
 
   tabs = {
     factions: 1,
@@ -41,6 +40,7 @@ export class TabletopSettingsPage implements OnInit {
 
   filteredSourceId: number;
   filteredTier: number;
+  filteredSkillCategory: number;
 
   categoryOptions: Models.KeyValue[] = [
     { id: Models.TabletopCharacterCategory.Mental, name: "Mental" },
@@ -48,36 +48,19 @@ export class TabletopSettingsPage implements OnInit {
     { id: Models.TabletopCharacterCategory.Social, name: "Social" },
   ];
 
-  powerSourceOptions: Models.KeyValue[] =[
-      { id: Models.TabletopCharacterPowerSource.Amber, name: "Amber" },
-      { id: Models.TabletopCharacterPowerSource.Amethyst, name: "Amethyst" },
-      { id: Models.TabletopCharacterPowerSource.Andarra, name: "Andarra" },
-      { id: Models.TabletopCharacterPowerSource.Arcane, name: "Arcane" },
-      { id: Models.TabletopCharacterPowerSource.Diamond, name: "Diamond" },
-      { id: Models.TabletopCharacterPowerSource.Emerald, name: "Emerald" },
-      { id: Models.TabletopCharacterPowerSource.Mundane, name: "Mundane" },
-      { id: Models.TabletopCharacterPowerSource.Other, name: "Other" },
-      { id: Models.TabletopCharacterPowerSource.Ruby, name: "Ruby" },
-      { id: Models.TabletopCharacterPowerSource.Sapphire, name: "Sapphire" },
-      { id: Models.TabletopCharacterPowerSource.Spirit, name: "Spirit" },
-      { id: Models.TabletopCharacterPowerSource.Thelemics, name: "Thelemics" },
-    ];
+  powerSourceOptions = Object.entries(Models.TabletopCharacterPowerSource)
+    .filter(([key]) => isNaN(Number(key)))
+    .map(([key, value]): Models.KeyValue => ({
+      name: key,
+      id: value as Models.TabletopCharacterPowerSource
+    }));
 
-  powerSourceFilterOptions: Models.KeyValue[] = [
-    { id: -1, name: "All" },
-    { id: Models.TabletopCharacterPowerSource.Amber, name: "Amber" },
-    { id: Models.TabletopCharacterPowerSource.Amethyst, name: "Amethyst" },
-    { id: Models.TabletopCharacterPowerSource.Andarra, name: "Andarra" },
-    { id: Models.TabletopCharacterPowerSource.Arcane, name: "Arcane" },
-    { id: Models.TabletopCharacterPowerSource.Diamond, name: "Diamond" },
-    { id: Models.TabletopCharacterPowerSource.Emerald, name: "Emerald" },
-    { id: Models.TabletopCharacterPowerSource.Mundane, name: "Mundane" },
-    { id: Models.TabletopCharacterPowerSource.Other, name: "Other" },
-    { id: Models.TabletopCharacterPowerSource.Ruby, name: "Ruby" },
-    { id: Models.TabletopCharacterPowerSource.Sapphire, name: "Sapphire" },
-    { id: Models.TabletopCharacterPowerSource.Spirit, name: "Spirit" },
-    { id: Models.TabletopCharacterPowerSource.Thelemics, name: "Thelemics" },
-  ];
+  powerSourceFilterOptions = Object.entries(Models.TabletopCharacterPowerSource)
+    .filter(([key]) => isNaN(Number(key)))
+    .map(([key, value]): Models.KeyValue => ({
+      name: key,
+      id: value as Models.TabletopCharacterPowerSource
+    }));
 
   tierFilterOptions: Models.KeyValue[] = [
     { id: 0, name: "All Tiers" },
@@ -92,12 +75,21 @@ export class TabletopSettingsPage implements OnInit {
     { id: 9, name: "Tier 9" },
   ];
 
+  categoryFilterOptions: Models.KeyValue[] = [
+    { id: -1, name: "All Categories"},
+    { id: Models.TabletopCharacterCategory.Physical, name: "Physical" },
+    { id: Models.TabletopCharacterCategory.Mental, name: "Mental" },
+    { id: Models.TabletopCharacterCategory.Social, name: "Social" },
+  ];
+
   skillLevels = {
     General: Models.TabletopCharacterSkillLevel.General,
     Specialization: Models.TabletopCharacterSkillLevel.Specialization,
     Expertise: Models.TabletopCharacterSkillLevel.Expertise,
     Methods: Models.TabletopCharacterSkillLevel.Method
   };
+
+  skillExpandedIndex: number = -1;
 
   constructor(private route: ActivatedRoute, private generalSvc: GeneralService, private fb: UntypedFormBuilder,
     private authService: AuthService) {
@@ -118,6 +110,9 @@ export class TabletopSettingsPage implements OnInit {
         this.confirming = false;
         this.filteredSourceId = -1;
         this.filteredTier = 0;
+        this.filteredSkillCategory = -1;
+        const allOptions: Models.KeyValue = { id: -1, name: "All Sources" };
+        this.powerSourceFilterOptions.unshift(allOptions);
         this.loaded = true;
         this.cdr.detectChanges();
       },
@@ -147,6 +142,12 @@ export class TabletopSettingsPage implements OnInit {
     this.filteredTier = Number(selectedValue);
   }
 
+  onSkillCategoryFilter(event: Event) {
+    const selectElement = event.target as HTMLSelectElement;
+    const selectedValue = selectElement.value;
+    this.filteredSkillCategory = Number(selectedValue);
+  }
+
   loadDetail(detail: Models.TabletopSettingsDetail) {
     this.model.patchValue(detail);
     this.model.markAsPristine();
@@ -162,23 +163,13 @@ export class TabletopSettingsPage implements OnInit {
     const skillArray = this.f.skills as UntypedFormArray;
     skillArray.clear();
 
-    detail.skills.forEach(g => {
-
-      this.addSkill(skillArray, g, false)
-
-
-
-
-
+    detail.skills.forEach(skill => {
+      skillArray.push(this.createSkillForm(skill));
     });
-
-
-
 
     this.detail = detail;
     this.powers = detail.powers;
     this.factions = detail.factions;
-    this.skills = detail.skills;
   }
 
   private addFaction(ctrlArray: UntypedFormArray, item: Models.TabletopFaction, markAsDirty: boolean) {
@@ -219,25 +210,25 @@ export class TabletopSettingsPage implements OnInit {
     this.powers.push(item);
   }
 
-  private addSkill(ctrlArray: UntypedFormArray, item: Models.TabletopCharacterSkill, markAsDirty: boolean) {
-    ctrlArray.push(this.fb.group({
+  private createSkillForm(item: Models.TabletopCharacterSkill): UntypedFormGroup {
+
+    return this.fb.group({
       id: [item?.id],
       name: [item?.name, [
         Validators.required,
         Validators.maxLength(255)
       ]],
       description: [item?.description],
-      characterCount: [item?.characterCount],
+      characterCount: [item?.characterCount ?? 0],
       parentId: [item?.parentId],
       levelId: [item?.levelId],
       categoryId: [item?.categoryId],
-      childSkills: this.fb.array([])
-    }));
-
-    if (markAsDirty)
-      ctrlArray.markAsDirty();
-    this.skills.push(item);
+      childSkills: this.fb.array(
+        (item?.childSkills ?? []).map(child => this.createSkillForm(child))
+      )
+    });
   }
+
 
   createPower() {
     const ctrlArray = this.f.powers as UntypedFormArray;
@@ -271,33 +262,42 @@ export class TabletopSettingsPage implements OnInit {
     this.addFaction(ctrlArray, newItem, true);
   }
 
-  createSkill(levelId: number, parentId: number | null, generalIndex: number | null = null, specializationIndex: number | null = null, expertiseIndex: number | null = null) {
+  private getChildSkills(
+    skill: AbstractControl
+  ): UntypedFormArray {
+    return skill.get('childSkills') as UntypedFormArray;
+  }
+
+  createSpecialization(index: number, parentSkill: AbstractControl | null) {
+
+    if (this.skillExpandedIndex !== index) {
+      this.skillExpandedIndex = index;
+    }
+    this.createSkill(this.skillLevels.Specialization, parentSkill);
+  }
+
+  createSkill(levelId: number, parentSkill: AbstractControl | null) {
 
     const newSkill: Models.TabletopCharacterSkill = {
       description: null,
-      categoryId: Models.TabletopCharacterCategory.Physical,
+      categoryId: parentSkill?.get('categoryId')?.value ?? Models.TabletopCharacterCategory.Physical,
       name: null,
       id: null,
       levelId: levelId,
       characterCount: 0,
       childSkills: [],
-      parentId: parentId
+      parentId: parentSkill?.get('id')?.value ?? null
     };
 
-    if (levelId === this.skillLevels.General) {
-      const ctrlArray = this.f.skills as UntypedFormArray;
-      this.addSkill(ctrlArray, newSkill, true);
-    } else if (levelId === this.skillLevels.Specialization) {
-      const ctrlGrp = this.fs.at(generalIndex!) as UntypedFormGroup;
-      const ctrlArray = ctrlGrp.controls.childSkills as UntypedFormArray;
-      this.addSkill(ctrlArray, newSkill, true);
+    const newSkillForm = this.createSkillForm(newSkill);
 
-    } else if (levelId === this.skillLevels.Expertise) {
-
-    } else if (levelId === this.skillLevels.Methods) {
-
+    if (parentSkill === null) {
+      (this.f.skills as UntypedFormArray).push(newSkillForm);
+    } else {
+      this.getChildSkills(parentSkill).push(newSkillForm);
     }
-    console.log('Fs: ', this.fs);
+
+    this.model.markAsDirty();
   }
 
   submitForm() {
@@ -366,33 +366,32 @@ export class TabletopSettingsPage implements OnInit {
     }
   }
 
-  removeSkill(skill: Models.TabletopCharacterSkill, removedGeneralIndex: number, removedSpecializedIndex: number | null, removedExpertiseIndex: number | null,
-    removedMethodIndex: number | null) {
-
-    if (skill !== null && skill.characterCount === 0) {
-      const detail: Models.TabletopSettingsDetail = this.model.value;
-      this.skills = [];
-
-      const ctrlArray = this.f.skills as UntypedFormArray;
-      ctrlArray.clear();
-      let index = 0;
-      detail.skills.forEach(v => {
-
-
-
-      });
-
-      this.model.markAsDirty();
-
-
-
+  removeSkill(skill: AbstractControl) {
+    if (skill.get('characterCount')?.value !== 0) {
+      return;
     }
 
+    const parent = skill.parent as UntypedFormArray;
 
+    if (!parent) {
+      return;
+    }
+
+    const index = parent.controls.indexOf(skill);
+
+    if (index !== -1) {
+      parent.removeAt(index);
+      this.model.markAsDirty();
+    }
   }
 
   setActiveTab(index: number) {
     this.activeTab = index;
+  }
+
+  toggleSkillExpanded(index: number) {
+    this.skillExpandedIndex =
+      this.skillExpandedIndex === index ? -1 : index;
   }
 
 }

@@ -316,7 +316,7 @@ export interface TabletopCharacterDetail {
     physicalPoolMax: number;
     mentalPoolMax: number;
     socialPoolMax: number;
-    templates: string[];
+    templateIds: number[];
     archetypes: string[];
     positivePhysicalTraits: string[];
     negativePhysicalTraits: string[];
@@ -347,6 +347,7 @@ export interface TabletopCharacterDetail {
     mentalPointsPerLevel: number;
     notes: string | null;
     currentUserId: number;
+    bonusCategoryId: number;
 }
 
 
@@ -431,6 +432,8 @@ export enum TabletopCharacterPowerSource {
     Arcane = 9,
     Spirit = 10,
     Thelemics = 11,
+    Therianthropy = 12,
+    Vampirism = 13,
 }
 
 
@@ -439,9 +442,10 @@ export enum TabletopCharacterPowerSource {
  * Any changes made to this file can be lost when this file is regenerated.
  */
 
+
 export interface TabletopCharacterSave {
     errorMessage: string | null;
-    characterId: number | null;
+    detail: TabletopCharacterDetail | null;
 }
 
 
@@ -531,6 +535,33 @@ export interface TabletopCharacterSummary {
  * Any changes made to this file can be lost when this file is regenerated.
  */
 
+export enum TabletopCharacterTemplate {
+    Amber = 0,
+    AmberPure = 1,
+    Amethyst = 2,
+    AmethystPure = 3,
+    Andarra = 4,
+    AndarraPure = 5,
+    Diamond = 6,
+    DiamondPure = 7,
+    Emerald = 8,
+    EmeraldPure = 9,
+    Ruby = 10,
+    RubyPure = 11,
+    Sapphire = 12,
+    Arcanist = 13,
+    Psychic = 14,
+    Thelemar = 15,
+    Therianthrope = 16,
+    Vampire = 17,
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
 
 export interface TabletopCharacterView {
     detail: TabletopCharacterDetail | null;
@@ -539,6 +570,7 @@ export interface TabletopCharacterView {
     species: TabletopCharacterSpeciesCategory[];
     powers: TabletopPower[];
     skills: TabletopCharacterSkill[];
+    templates: KeyValue[];
 }
 
 

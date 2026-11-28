@@ -39,20 +39,12 @@ export class TabletopCharacterListPage implements OnInit {
     { id: Models.TabletopCharacterCategory.Social, name: "Social" },
   ];
 
-  powerSourceOptions: Models.KeyValue[] =[
-      { id: Models.TabletopCharacterPowerSource.Amber, name: "Amber" },
-      { id: Models.TabletopCharacterPowerSource.Amethyst, name: "Amethyst" },
-      { id: Models.TabletopCharacterPowerSource.Andarra, name: "Andarra" },
-      { id: Models.TabletopCharacterPowerSource.Arcane, name: "Arcane" },
-      { id: Models.TabletopCharacterPowerSource.Diamond, name: "Diamond" },
-      { id: Models.TabletopCharacterPowerSource.Emerald, name: "Emerald" },
-      { id: Models.TabletopCharacterPowerSource.Mundane, name: "Mundane" },
-      { id: Models.TabletopCharacterPowerSource.Other, name: "Other" },
-      { id: Models.TabletopCharacterPowerSource.Ruby, name: "Ruby" },
-      { id: Models.TabletopCharacterPowerSource.Sapphire, name: "Sapphire" },
-      { id: Models.TabletopCharacterPowerSource.Spirit, name: "Spirit" },
-      { id: Models.TabletopCharacterPowerSource.Thelemics, name: "Thelemics" },
-  ];
+  powerSourceOptions = Object.entries(Models.TabletopCharacterPowerSource)
+    .filter(([key]) => isNaN(Number(key)))
+    .map(([key, value]): Models.KeyValue => ({
+      name: key,
+      id: value as Models.TabletopCharacterPowerSource
+    }));
 
   currentPage = 0;
   characters: Models.TabletopCharacterSummary[] = [];

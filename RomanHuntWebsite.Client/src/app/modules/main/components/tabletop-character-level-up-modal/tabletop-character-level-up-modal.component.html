@@ -1,0 +1,420 @@
+<dialog #dialogElement (cancel)="$event.preventDefault(); close()" class="level-up-modal">
+  <div *ngIf="loaded === true" class="d-flex flex-column h-100">
+    <h2 class="text-center mb-3">{{detail.name}}: Level {{detail.level}} </h2>
+
+    <div *ngIf="activeTab === tabs.pools" class="flex-fill d-flex flex-column">
+      <div class="row mx-3 flex-fill">
+        <div class="col-6">
+          <div class="fw-bold">Remaining Mundane Points: {{availableMundanePoints}}</div>
+          <div class="row mt-3">
+            <div class="col-lg-1">
+              <span [class.hide-keep-space]="physicalPointsSpent === 0" class="text-pointer fa-solid fa-minus-circle" (click)="changeMundane(mundaneCategories.physical, false)"></span>
+            </div>
+            <div class="col-lg-3">Physical: </div>
+            <div class="col-lg-1">{{detail.physicalPoolMax + physicalPointsSpent}}</div>
+            <div class="col-lg-1">
+              <span [class.hide-keep-space]="availableMundanePoints === 0" class="text-pointer fa-solid fa-plus-circle" (click)="changeMundane(mundaneCategories.physical, true)"></span>
+            </div>
+            <div class="col-lg-3">Tier {{calculateTier(detail.physicalPoolMax + physicalPointsSpent)}}</div>
+
+          </div>
+          <div class="row mt-3">
+            <div class="col-lg-1">
+              <span [class.hide-keep-space]="mentalPointsSpent === 0" class="text-pointer fa-solid fa-minus-circle" (click)="changeMundane(mundaneCategories.mental, false)"></span>
+            </div>
+            <div class="col-lg-3">Mental: </div>
+            <div class="col-lg-1">{{detail.mentalPoolMax + mentalPointsSpent}}</div>
+            <div class="col-lg-1">
+              <span [class.hide-keep-space]="availableMundanePoints === 0" class="text-pointer fa-solid fa-plus-circle" (click)="changeMundane(mundaneCategories.mental, true)"></span>
+            </div>
+            <div class="col-lg-3">Tier {{calculateTier(detail.mentalPoolMax + mentalPointsSpent)}}</div>
+          </div>
+          <div class="row mt-3">
+            <div class="col-lg-1">
+              <span [class.hide-keep-space]="socialPointsSpent === 0" class="text-pointer fa-solid fa-minus-circle" (click)="changeMundane(mundaneCategories.social, false)"></span>
+            </div>
+            <div class="col-lg-3">Social:</div>
+            <div class="col-lg-1">{{detail.socialPoolMax + socialPointsSpent}}</div>
+            <div class="col-lg-1">
+              <span [class.hide-keep-space]="availableMundanePoints === 0" class="text-pointer fa-solid fa-plus-circle" (click)="changeMundane(mundaneCategories.social, true)"></span>
+            </div>
+            <div class="col-lg-3">Tier {{calculateTier(detail.socialPoolMax + socialPointsSpent)}}</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="ms-auto">
+            <div class="fw-bold">Remaining Special Points: {{availableSpecialPoints}} </div>
+            <div *ngFor="let pool of detail.specialPools; let poolIndex = index">
+              <div class="row mt-3">
+                <div class="col-lg-1">
+                  <span [class.hide-keep-space]="specialPointsSpent[poolIndex] === 0" class="text-pointer fa-solid fa-minus-circle" (click)="changeSpecial(poolIndex, false)"></span>
+                </div>
+                <div class="col-lg-3">{{pool.name}}: </div>
+                <div class="col-lg-1">{{pool.maxValue + specialPointsSpent[poolIndex]}}</div>
+                <div class="col-lg-1">
+                  <span [class.hide-keep-space]="availableSpecialPoints === 0" class="text-pointer fa-solid fa-plus-circle" (click)="changeSpecial(poolIndex, true)"></span>
+                </div>
+                <div class="col-lg-3">Tier {{calculateTier(pool.maxValue + specialPointsSpent[poolIndex])}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex mt-auto">
+        <button class="user-menu-button ms-auto me-3" type="button"
+                (click)="close()">
+          Cancel
+        </button>
+        <button class="user-menu-button" type="button" [disabled]="availableMundanePoints > 0"
+                (click)="nextTab()">
+          Next
+        </button>
+      </div>
+    </div>
+    <div *ngIf="activeTab === tabs.skills" class="flex-fill d-flex flex-column">
+
+      <div class="mx-3 flex-fill row">
+        <div class="col-lg-4">
+          <div class="mb-3">Physical Skills ({{availablePhysicalSkills}} Remaining)</div>
+          <div class="overflow-auto" style="max-height: 300px">
+            <div *ngFor="let generalSkill of physicalSkills">
+              <div class="d-flex mb-3">
+                <input class="form-check-input"
+                       type="checkbox"
+                       [disabled]="isSkillDisabled(generalSkill, generalSkill, null, null, null)"
+                       [id]="'skill-' + generalSkill.id!"
+                       [checked]="isSkillSelected(generalSkill.id!)"
+                       (change)="onSkillChange($event, generalSkill)" />
+                <div class="ms-3 px-2">
+                  <div>
+                    <div>{{generalSkill.name}}</div>
+                    <div class="small mt-1 secondary-text fst-italic">{{generalSkill.description}}</div>
+                  </div>
+                </div>
+              </div>
+              <div *ngFor="let specializationSkill of generalSkill.childSkills">
+                <div class="ms-3 mb-3 d-flex">
+                  <input class="form-check-input"
+                         type="checkbox"
+                         [disabled]="isSkillDisabled(specializationSkill, generalSkill, specializationSkill.id!, null, null)"
+                         [id]="'skill-' + specializationSkill.id!"
+                         [checked]="isSkillSelected(specializationSkill.id!)"
+                         (change)="onSkillChange($event, specializationSkill)" />
+                  <div class="ms-3 px-2">
+                    <div>
+                      <div>{{specializationSkill.name}}</div>
+                      <div class="small mt-1 secondary-text fst-italic">{{specializationSkill.description}}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div *ngFor="let expertiseSkill of specializationSkill.childSkills">
+                  <div class="ms-4 mb-3 d-flex">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           [disabled]="isSkillDisabled(expertiseSkill, generalSkill, specializationSkill.id!, expertiseSkill.id!, null)"
+                           [id]="'skill-' + expertiseSkill.id!"
+                           [checked]="isSkillSelected(expertiseSkill.id!)"
+                           (change)="onSkillChange($event, expertiseSkill)" />
+                    <div class="ms-3 px-2">
+                      <div>
+                        <div>{{expertiseSkill.name}}</div>
+                        <div class="small mt-1 secondary-text fst-italic">{{expertiseSkill.description}}</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div *ngFor="let methodSkill of expertiseSkill.childSkills">
+                    <div class="ms-5 mb-3 d-flex">
+                      <input class="form-check-input"
+                             type="checkbox"
+                             [disabled]="isSkillDisabled(methodSkill, generalSkill, specializationSkill.id!, expertiseSkill.id!, methodSkill.id!)"
+                             [id]="'skill-' + methodSkill.id!"
+                             [checked]="isSkillSelected(methodSkill.id!)"
+                             (change)="onSkillChange($event, methodSkill)" />
+                      <div class="ms-3 px-2">
+                        <div>
+                          <div>{{methodSkill.name}}</div>
+                          <div class="small mt-1 secondary-text fst-italic">{{methodSkill.description}}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+
+
+        </div>
+
+
+        <div class="col-lg-4">
+          <div class="mb-3">Mental Skills ({{availableMentalSkills}} Remaining)</div>
+
+          <div class="overflow-auto" style="max-height: 300px">
+            <div *ngFor="let generalSkill of mentalSkills">
+              <div class="d-flex mb-3">
+                <input class="form-check-input"
+                       type="checkbox"
+                       [disabled]="isSkillDisabled(generalSkill, generalSkill, null, null, null)"
+                       [id]="'skill-' + generalSkill.id!"
+                       [checked]="isSkillSelected(generalSkill.id!)"
+                       (change)="onSkillChange($event, generalSkill)" />
+                <div class="ms-3 px-2">
+                  <div>
+                    <div>{{generalSkill.name}}</div>
+                    <div class="small mt-1 secondary-text fst-italic">{{generalSkill.description}}</div>
+                  </div>
+                </div>
+              </div>
+              <div *ngFor="let specializationSkill of generalSkill.childSkills">
+                <div class="ms-3 mb-3 d-flex">
+                  <input class="form-check-input"
+                         type="checkbox"
+                         [disabled]="isSkillDisabled(specializationSkill, generalSkill, specializationSkill.id!, null, null)"
+                         [id]="'skill-' + specializationSkill.id!"
+                         [checked]="isSkillSelected(specializationSkill.id!)"
+                         (change)="onSkillChange($event, specializationSkill)" />
+                  <div class="ms-3 px-2">
+                    <div>
+                      <div>{{specializationSkill.name}}</div>
+                      <div class="small mt-1 secondary-text fst-italic">{{specializationSkill.description}}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div *ngFor="let expertiseSkill of specializationSkill.childSkills">
+                  <div class="ms-4 mb-3 d-flex">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           [disabled]="isSkillDisabled(expertiseSkill, generalSkill, specializationSkill.id!, expertiseSkill.id!, null)"
+                           [id]="'skill-' + expertiseSkill.id!"
+                           [checked]="isSkillSelected(expertiseSkill.id!)"
+                           (change)="onSkillChange($event, expertiseSkill)" />
+                    <div class="ms-3 px-2">
+                      <div>
+                        <div>{{expertiseSkill.name}}</div>
+                        <div class="small mt-1 secondary-text fst-italic">{{expertiseSkill.description}}</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div *ngFor="let methodSkill of expertiseSkill.childSkills">
+                    <div class="ms-5 mb-3 d-flex">
+                      <input class="form-check-input"
+                             type="checkbox"
+                             [disabled]="isSkillDisabled(methodSkill, generalSkill, specializationSkill.id!, expertiseSkill.id!, methodSkill.id!)"
+                             [id]="'skill-' + methodSkill.id!"
+                             [checked]="isSkillSelected(methodSkill.id!)"
+                             (change)="onSkillChange($event, methodSkill)" />
+                      <div class="ms-3 px-2">
+                        <div>
+                          <div>{{methodSkill.name}}</div>
+                          <div class="small mt-1 secondary-text fst-italic">{{methodSkill.description}}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+
+        </div>
+
+        <div class="col-lg-4">
+          <div class="mb-3">Social Skills ({{availableSocialSkills}} Remaining)</div>
+          <div class=" overflow-auto" style="max-height: 300px">
+            <div *ngFor="let generalSkill of socialSkills">
+              <div class="d-flex mb-3">
+                <input class="form-check-input"
+                       type="checkbox"
+                       [disabled]="isSkillDisabled(generalSkill, generalSkill, null, null, null)"
+                       [id]="'skill-' + generalSkill.id!"
+                       [checked]="isSkillSelected(generalSkill.id!)"
+                       (change)="onSkillChange($event, generalSkill)" />
+                <div class="ms-3 px-2">
+                  <div>
+                    <div>{{generalSkill.name}}</div>
+                    <div class="small mt-1 secondary-text fst-italic">{{generalSkill.description}}</div>
+                  </div>
+                </div>
+              </div>
+              <div *ngFor="let specializationSkill of generalSkill.childSkills">
+                <div class="ms-3 mb-3 d-flex">
+                  <input class="form-check-input"
+                         type="checkbox"
+                         [disabled]="isSkillDisabled(specializationSkill, generalSkill, specializationSkill.id!, null, null)"
+                         [id]="'skill-' + specializationSkill.id!"
+                         [checked]="isSkillSelected(specializationSkill.id!)"
+                         (change)="onSkillChange($event, specializationSkill)" />
+                  <div class="ms-3 px-2">
+                    <div>
+                      <div>{{specializationSkill.name}}</div>
+                      <div class="small mt-1 secondary-text fst-italic">{{specializationSkill.description}}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div *ngFor="let expertiseSkill of specializationSkill.childSkills">
+                  <div class="ms-4 mb-3 d-flex">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           [disabled]="isSkillDisabled(expertiseSkill, generalSkill, specializationSkill.id!, expertiseSkill.id!, null)"
+                           [id]="'skill-' + expertiseSkill.id!"
+                           [checked]="isSkillSelected(expertiseSkill.id!)"
+                           (change)="onSkillChange($event, expertiseSkill)" />
+                    <div class="ms-3 px-2">
+                      <div>
+                        <div>{{expertiseSkill.name}}</div>
+                        <div class="small mt-1 secondary-text fst-italic">{{expertiseSkill.description}}</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div *ngFor="let methodSkill of expertiseSkill.childSkills">
+                    <div class="ms-5 mb-3 d-flex">
+                      <input class="form-check-input"
+                             type="checkbox"
+                             [disabled]="isSkillDisabled(methodSkill, generalSkill, specializationSkill.id!, expertiseSkill.id!, methodSkill.id!)"
+                             [id]="'skill-' + methodSkill.id!"
+                             [checked]="isSkillSelected(methodSkill.id!)"
+                             (change)="onSkillChange($event, methodSkill)" />
+                      <div class="ms-3 px-2">
+                        <div>
+                          <div>{{methodSkill.name}}</div>
+                          <div class="small mt-1 secondary-text fst-italic">{{methodSkill.description}}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+
+
+
+      </div>
+      <div class="d-flex mt-auto">
+        <button class="user-menu-button" type="button"
+                (click)="previousTab()">
+          Previous
+        </button>
+        <button class="user-menu-button ms-auto me-3" type="button"
+                (click)="close()">
+          Cancel
+        </button>
+        <button class="user-menu-button" type="button" [disabled]="availableSkillPoints > 0"
+                (click)="nextTab()">
+          Next
+        </button>
+      </div>
+    </div>
+    <div *ngIf="activeTab === tabs.powers" class="flex-fill d-flex flex-column">
+      <div class="mx-3 flex-fill row">
+        <div class="col-lg-4">
+          <div class="mb-3">Physical Powers ({{availablePhysicalPowers}} Remaining)</div>
+          <div class=" overflow-auto" style="max-height: 300px">
+            <div *ngFor="let powerSource of powerSourceOptions">
+              <div *ngIf="(specialSourceIds.includes(powerSource.id) || powerSource.id === 0) && (physicalPowers.some(o => o.tabletopCharacterPowerSourceId === powerSource.id))">
+                <div class="fw-bold mb-3">{{powerSource.name}}</div>
+                <div *ngFor="let power of physicalPowers">
+                  <div *ngIf="power.tabletopCharacterPowerSourceId === powerSource.id" class="ms-2 mb-3 d-flex">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           [disabled]="isPowerDisabled(power)"
+                           [id]="'power-' + power.id!"
+                           [checked]="isPowerSelected(power.id!)"
+                           (change)="onPowerChange($event, power)" />
+                    <div class="ms-1 px-2">
+                      <div>
+                        <div>Tier {{power.tier}}: {{power.name}}</div>
+                        <div class="small mt-1 secondary-text fst-italic">{{power.description}}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="mb-3">Mental Powers ({{availableMentalPowers}} Remaining)</div>
+          <div class=" overflow-auto" style="max-height: 300px">
+            <div *ngFor="let powerSource of powerSourceOptions">
+              <div *ngIf="(specialSourceIds.includes(powerSource.id) || powerSource.id === 0) && (mentalPowers.some(o => o.tabletopCharacterPowerSourceId === powerSource.id))">
+                <div class="fw-bold mb-3">{{powerSource.name}}</div>
+                <div *ngFor="let power of mentalPowers">
+                  <div *ngIf="power.tabletopCharacterPowerSourceId === powerSource.id" class="ms-2 mb-3 d-flex">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           [disabled]="isPowerDisabled(power)"
+                           [id]="'power-' + power.id!"
+                           [checked]="isPowerSelected(power.id!)"
+                           (change)="onPowerChange($event, power)" />
+                    <div class="ms-1 px-2">
+                      <div>
+                        <div>Tier {{power.tier}}: {{power.name}}</div>
+                        <div class="small mt-1 secondary-text fst-italic">{{power.description}}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="mb-3">Social Powers ({{availableSocialPowers}} Remaining)</div>
+          <div class=" overflow-auto" style="max-height: 300px">
+            <div *ngFor="let powerSource of powerSourceOptions">
+              <div *ngIf="(specialSourceIds.includes(powerSource.id) || powerSource.id === 0) && (socialPowers.some(o => o.tabletopCharacterPowerSourceId === powerSource.id))">
+                <div class="fw-bold mb-3">{{powerSource.name}}</div>
+                <div *ngFor="let power of socialPowers">
+                  <div *ngIf="power.tabletopCharacterPowerSourceId === powerSource.id" class="ms-2 mb-3 d-flex">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           [disabled]="isPowerDisabled(power)"
+                           [id]="'power-' + power.id!"
+                           [checked]="isPowerSelected(power.id!)"
+                           (change)="onPowerChange($event, power)" />
+                    <div class="ms-1 px-2">
+                      <div>
+                        <div>Tier {{power.tier}}: {{power.name}}</div>
+                        <div class="small mt-1 secondary-text fst-italic">{{power.description}}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex mt-auto">
+        <button class="user-menu-button" type="button"
+                (click)="previousTab()">
+          Previous
+        </button>
+        <button class="user-menu-button ms-auto me-3" type="button"
+                (click)="close()">
+          Cancel
+        </button>
+        <button class="user-menu-button" type="button" [disabled]="availablePowerPoints > 0"
+                (click)="submit()">
+          Complete
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+
+</dialog>
+

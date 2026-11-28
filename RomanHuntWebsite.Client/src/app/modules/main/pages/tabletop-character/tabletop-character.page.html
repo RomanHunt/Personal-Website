@@ -8,21 +8,26 @@
     </h1>
     <div class="mt-2">
       <button class="user-menu-button mx-3 px-2 py-1" type="submit"
-              [disabled]="model.invalid || confirming || !activeUserId || !model.dirty || attributePoolTotal > 95 || attributePoolTotal < 90">
+              [disabled]="model.invalid || confirming || !activeUserId || !model.dirty || attributePoolTotal > 95 || attributePoolTotal < 90
+              || (requiresExtraNegativeTraits && !isNew)">
         Save
       </button>
-      <button class="user-menu-button float-end mx-3 px-2 py-1" type="button"
-              [disabled]="confirming || model.dirty || isNew" (click)="openLevelUpModal()">
-        Level Up
-      </button>
+      <div class="float-end d-flex justify-content-center align-items-center">
+        <span class="fw-bold me-3">Level {{f.level.value}}</span>
+        <button class="user-menu-button mx-3 px-2 py-1" type="button"
+                [disabled]="confirming || model.dirty || isNew" (click)="openLevelUpModal()">
+          Level Up
+        </button>
+      </div>
+
     </div>
     <div class="d-flex mt-2 mb-3 justify-content-center">
       <div class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.overview" (click)="setActiveTab(tabs.overview)">Overview</div>
       <div class="mx-3">|</div>
-      <div class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.pools" (click)="setActiveTab(tabs.pools)">Pools</div>
-      <div class="mx-3">|</div>
       <div class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.traits"
            (click)="setActiveTab(tabs.traits)">Traits</div>
+      <div class="mx-3">|</div>
+      <div class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.pools" (click)="setActiveTab(tabs.pools)">Pools</div>
       <div class="mx-3">|</div>
       <div class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.skills"
            (click)="setActiveTab(tabs.skills)">Skills</div>
@@ -93,6 +98,31 @@
                  placeholder="Select a species above or enter manually"
                  required>
         </div>
+
+        <div class="col-lg-5 ms-auto px-3">
+          <div class="d-flex mb-3">
+            <label for="age">Age</label>
+            <input class="user-input ms-3" id="name"
+                   type="text"
+                   formControlName="age"
+                   placeholder="Enter Character Age"
+                   required>
+          </div>
+          <div class="d-flex">
+            <label class="p-0" for="isMale">Gender</label>
+            <label class="form-check">
+              <input type="radio" formControlName="isMale" [value]="true" />
+              Male
+            </label>
+            <label class="form-check">
+              <input type="radio" formControlName="isMale" [value]="false" />
+              Female
+            </label>
+          </div>
+        </div>
+
+        <!--
+
         <div class="col-lg-1 ms-auto px-0">
           <div>
             <label class="px-3 ms-auto" for="age">Age</label>
@@ -123,8 +153,19 @@
           <div>
             {{f.level.value}}
           </div>
-
         </div>
+        -->
+
+
+
+
+
+
+
+
+
+
+
       </div>
       <div class="mt-5 row mx-3">
         <div class="col-lg-6">
@@ -286,21 +327,22 @@
             ({{availableTradeoffPoints}} tradeoff point<span *ngIf="availableTradeoffPoints !== 1 ">s</span> available)
           </div>
         </div>
-        <div class="col-lg-5 ms-auto">
-          <div class="d-flex">
-            <div class="text-center">Templates</div>
-            <button class="user-menu-button ms-auto" type="button" (click)="addTemplate()">New Template</button>
-          </div>
-          <div class="overflow-auto" formArrayName="templates" style="max-height: 300px;">
-            <div *ngFor="let template of ftemplates.controls; let i = index">
-              <div class="d-flex my-3">
-                <input class="user-input w-100" id="name"
-                       type="text"
-                       [formControlName]="i"
-                       [readonly]="!activeUserId"
-                       placeholder="Enter template"
-                       required>
-                <button type="button" class="fa-solid fa-x close-x ms-auto" (click)="removeTemplate(i)"></button>
+        <div class="col-lg-1 ms-auto">
+          Templates
+        </div>
+        <div class="col-lg-4 overflow-auto" style="max-height: 300px">
+          <div *ngFor="let template of templates">
+            <div class="d-flex">
+              <input class="form-check-input"
+                     type="checkbox"
+                     [disabled]="isTemplateDisabled(template.id)"
+                     [id]="'template-' + template.id"
+                     [checked]="isTemplateSelected(template.id)"
+                     (change)="onTemplateChange($event, template.id)" />
+              <div class="ms-3 px-2">
+                <div>
+                  {{template.name}}
+                </div>
               </div>
             </div>
           </div>
@@ -323,7 +365,7 @@
                 <div>
                   {{faction.name}}
                 </div>
-                <div class="small fst-italic">
+                <div class="small fst-italic secondary-text">
                   {{faction.description}}
                 </div>
               </div>
@@ -358,30 +400,386 @@
                   placeholder="Enter Additional Notes" id="notes"></textarea>
       </div>
     </div>
+    <div *ngIf="activeTab === tabs.traits" class="flex-grow-1">
+      <div *ngIf="isNew" class="text-center mt-3 fst-italic">
+        Save this page in order to access this tab.
+      </div>
+      <div *ngIf="!isNew">
 
+        <div class="mx-3 mt-3 row">
+          <div class="col-lg-5">
+            <div class="d-flex">
+              <div class="text-center">Positive Physical Traits ({{physicalPointsPerLevel}} Available)</div>
+              <button class="user-menu-button ms-auto" type="button" [disabled]="fpositivePhysicalTraits.controls.length === physicalPointsPerLevel"
+                      (click)="addTrait(traitCategoryIds.positivePhysical)">
+                New
+              </button>
+            </div>
+            <div class="overflow-auto" formArrayName="positivePhysicalTraits" style="max-height: 300px;">
+              <div *ngFor="let trait of fpositivePhysicalTraits.controls; let i = index">
+                <div class="d-flex my-3">
+                  <input class="user-input w-100" id="name"
+                         type="text"
+                         [formControlName]="i"
+                         [readonly]="!activeUserId"
+                         placeholder="Enter trait"
+                         required>
+                  <button type="button" class="fa-solid fa-x close-x ms-auto" (click)="removeTrait(traitCategoryIds.positivePhysical, i)"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-5 ms-auto">
+            <div class="d-flex">
+              <div class="text-center">Negative Physical Traits (1 Minimum; {{attributePoolTotal - 87}} Negative Traits Required in Total)</div>
+              <button class="user-menu-button ms-auto" type="button" [disabled]="!requiresExtraNegativeTraits"
+                      (click)="addTrait(traitCategoryIds.negativePhysical)">
+                New
+              </button>
+            </div>
+            <div class="overflow-auto" formArrayName="negativePhysicalTraits" style="max-height: 300px;">
+              <div *ngFor="let trait of fnegativePhysicalTraits.controls; let i = index">
+                <div class="d-flex my-3">
+                  <input class="user-input w-100" id="name"
+                         type="text"
+                         [formControlName]="i"
+                         [readonly]="!activeUserId"
+                         placeholder="Enter trait"
+                         required>
+                  <button *ngIf="fnegativePhysicalTraits.controls.length > 1" type="button" class="fa-solid fa-x close-x ms-auto"
+                          (click)="removeTrait(traitCategoryIds.negativePhysical, i)"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+
+        <div class="mx-3 mt-3 row">
+          <div class="col-lg-5">
+            <div class="d-flex">
+              <div class="text-center">Positive Mental Traits ({{mentalPointsPerLevel}} Available)</div>
+              <button class="user-menu-button ms-auto" type="button" [disabled]="fpositiveMentalTraits.controls.length === mentalPointsPerLevel"
+                      (click)="addTrait(traitCategoryIds.positiveMental)">
+                New
+              </button>
+            </div>
+            <div class="overflow-auto" formArrayName="positiveMentalTraits" style="max-height: 300px;">
+              <div *ngFor="let trait of fpositiveMentalTraits.controls; let i = index">
+                <div class="d-flex my-3">
+                  <input class="user-input w-100" id="name"
+                         type="text"
+                         [formControlName]="i"
+                         [readonly]="!activeUserId"
+                         placeholder="Enter trait"
+                         required>
+                  <button type="button" class="fa-solid fa-x close-x ms-auto" (click)="removeTrait(traitCategoryIds.positiveMental, i)"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-5 ms-auto">
+            <div class="d-flex">
+              <div class="text-center">Negative Mental Traits (1 Minimum; {{attributePoolTotal - 87}} Negative Traits Required in Total)</div>
+              <button class="user-menu-button ms-auto" type="button" [disabled]="!requiresExtraNegativeTraits"
+                      (click)="addTrait(traitCategoryIds.negativeMental)">
+                New
+              </button>
+            </div>
+            <div class="overflow-auto" formArrayName="negativeMentalTraits" style="max-height: 300px;">
+              <div *ngFor="let trait of fnegativeMentalTraits.controls; let i = index">
+                <div class="d-flex my-3">
+                  <input class="user-input w-100" id="name"
+                         type="text"
+                         [formControlName]="i"
+                         [readonly]="!activeUserId"
+                         placeholder="Enter trait"
+                         required>
+                  <button *ngIf="fnegativeMentalTraits.controls.length > 1" type="button" class="fa-solid fa-x close-x ms-auto"
+                          (click)="removeTrait(traitCategoryIds.negativeMental, i)"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="mx-3 mt-3 row">
+          <div class="col-lg-5">
+            <div class="d-flex">
+              <div class="text-center">Positive Social Traits ({{socialPointsPerLevel}} Available)</div>
+              <button class="user-menu-button ms-auto" type="button" [disabled]="fpositiveSocialTraits.controls.length === socialPointsPerLevel"
+                      (click)="addTrait(traitCategoryIds.positiveSocial)">
+                New
+              </button>
+            </div>
+            <div class="overflow-auto" formArrayName="positiveSocialTraits" style="max-height: 300px;">
+              <div *ngFor="let trait of fpositiveSocialTraits.controls; let i = index">
+                <div class="d-flex my-3">
+                  <input class="user-input w-100" id="name"
+                         type="text"
+                         [formControlName]="i"
+                         [readonly]="!activeUserId"
+                         placeholder="Enter trait"
+                         required>
+                  <button type="button" class="fa-solid fa-x close-x ms-auto" (click)="removeTrait(traitCategoryIds.positiveSocial, i)"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-5 ms-auto">
+            <div class="d-flex">
+              <div class="text-center">Negative Social Traits (1 Minimum; {{attributePoolTotal - 87}} Negative Traits Required in Total)</div>
+              <button class="user-menu-button ms-auto" type="button" [disabled]="!requiresExtraNegativeTraits"
+                      (click)="addTrait(traitCategoryIds.negativeSocial)">
+                New
+              </button>
+            </div>
+            <div class="overflow-auto" formArrayName="negativeSocialTraits" style="max-height: 300px;">
+              <div *ngFor="let trait of fnegativeSocialTraits.controls; let i = index">
+                <div class="d-flex my-3">
+                  <input class="user-input w-100" id="name"
+                         type="text"
+                         [formControlName]="i"
+                         [readonly]="!activeUserId"
+                         placeholder="Enter trait"
+                         required>
+                  <button *ngIf="fnegativeSocialTraits.controls.length > 1" type="button" class="fa-solid fa-x close-x ms-auto"
+                          (click)="removeTrait(traitCategoryIds.negativeSocial, i)"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+
+
+      </div>
+    </div>
     <div *ngIf="activeTab === tabs.pools" class="flex-grow-1">
       <div *ngIf="isNew ||  model.get('level')?.value === 0" class="text-center mt-3 fst-italic">
         Save this page and level up to Level 1 in order to access this tab.
       </div>
-      <div *ngIf="!isNew && model.get('level')?.value > 0">
-        <div class="mt-5 row mx-3">
+      <div *ngIf="!isNew && model.get('level')?.value > 0" class="flex-grow-1 d-flex mt-5">
+        <div class="row mx-3 d-flex flex-grow-1">
+          <div class="row col-lg-2 pe-5">
+            <div class="fw-bold mb-2">Standard Pools</div>
+            <div class="d-flex align-items-center mb-3">
+              <div class="stress-label">Physical</div>
+              <div>
+                <input class="user-input ms-2" id="physicalPool" style="width: 60px;"
+                       type="number" formControlName="physicalPool" min="0"
+                       step="1"
+                       [placeholder]="detail.physicalPoolMax">
+              </div>
+              <div class="ms-2">
+                / {{detail.physicalPoolMax}}
+              </div>
+            </div>
 
-          <div class="row col-lg-6 mb-5">
-            <div class="fw-bold mb-2 text-center">Standard Pools</div>
-            <div class="col-1">
+            <div class="d-flex align-items-center mb-3">
+              <div class="stress-label">Mental</div>
+              <div>
+                <input class="user-input ms-2" id="mentalPool" style="width: 50px;"
+                       type="number" formControlName="mentalPool" min="0"
+                       step="1"
+                       [placeholder]="detail.mentalPoolMax">
+              </div>
+              <div class="ms-2">
+                / {{detail.mentalPoolMax}}
+              </div>
+            </div>
 
+            <div class="mb-3 d-flex align-items-center">
+              <div class="stress-label">Social</div>
+              <div>
+                <input class="user-input ms-2" id="socialPool" style="width: 50px;"
+                       type="number" formControlName="socialPool" min="0"
+                       step="1"
+                       [placeholder]="detail.socialPoolMax">
+              </div>
+              <div class="ms-2">
+                / {{detail.socialPoolMax}}
+              </div>
+            </div>
+            <div formArrayName="specialPools">
+              <div class="fw-bold mb-2">Special Pools</div>
+              <div class="overflow-auto" style="max-height: 300px">
+                <div *ngFor="let pool of fspecialPools; let i = index" [formGroupName]="i">
+                  <div class="mb-3 d-flex align-items-center">
+                    <div class="pool-label">{{pool.value.name}}</div>
+                    <div>
+                      <input class="user-input ms-2" [id]="'specialPool-' + i" style="width: 50px;"
+                             type="number" formControlName="currentValue" min="0"
+                             step="1"
+                             [placeholder]="pool.value.maxValue ">
+                    </div>
+                    <div class="ms-2">
+                      / {{pool.value.maxValue}}
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
+
+
+          <div class="row col-lg-2">
+            <div class="fw-bold mb-2">Lethal Stress</div>
+            <div class="mb-3 d-flex align-items-center">
+              <div class="me-2 stress-label">Physical</div>
+              <input class="user-input ms-2" id="physicalStressLethal" style="width: 50px;"
+                     type="number" formControlName="physicalStressLethal" min="0" max="10"
+                     step="1"
+                     placeholder="0">
+            </div>
+            <div class="mb-3 d-flex align-items-center">
+              <div class="me-2 stress-label">Mental</div>
+              <input class="user-input ms-2" id="mentalStressLethal" style="width: 50px;"
+                     type="number" formControlName="mentalStressLethal" min="0" max="10"
+                     step="1"
+                     placeholder="0">
+            </div>
+            <div class="mb-3 d-flex align-items-center">
+              <div class="me-2 stress-label">Social</div>
+              <input class="user-input ms-2" id="socialStressLethal" style="width: 50px;"
+                     type="number" formControlName="socialStressLethal" min="0" max="10"
+                     step="1"
+                     placeholder="0">
+            </div>
+
+            <div class="fw-bold mb-2">Nonlethal Stress</div>
+            <div class="mb-3 d-flex align-items-center">
+              <div class="me-2 stress-label">Physical</div>
+              <input class="user-input ms-2" id="physicalStressNonlethal" style="width: 50px;"
+                     type="number" formControlName="physicalStressNonlethal" min="0" max="10"
+                     step="1"
+                     placeholder="0">
+            </div>
+            <div class="mb-3 d-flex align-items-center">
+              <div class="me-2 stress-label">Mental</div>
+              <input class="user-input ms-2" id="mentalStressNonlethal" style="width: 50px;"
+                     type="number" formControlName="mentalStressNonlethal" min="0" max="10"
+                     step="1"
+                     placeholder="0">
+            </div>
+            <div class="mb-3 d-flex align-items-center">
+              <div class="me-2 stress-label">Social</div>
+              <input class="user-input ms-2" id="socialStressNonlethal" style="width: 50px;"
+                     type="number" formControlName="socialStressNonlethal" min="0" max="10"
+                     step="1"
+                     placeholder="0">
+            </div>
+          </div>
+
+
+          <div class="col-lg-4 d-flex flex-grow-1 px-0 flex-column">
+            <div class="fw-bold mb-2 text-center">
+              <span class="me-3">Active Effects</span>
+              <button class="user-menu-button px-2 py-1" type="button" (click)="createEffect(categoryOptions.Physical)">New</button>
+            </div>
+            <div formArrayName="physicalEffects" class="overflow-auto effect-wrapper">
+              <div *ngFor="let power of fphysicalEffects; let i = index"
+                   [formGroupName]="i">
+                <div class="mb-3 px-3">
+                  <div class="d-flex mb-2">
+                    <div class="px-0 flex-fill align-items-center">
+                      <input class="user-input px-2 w-100" id="name"
+                             type="text"
+                             formControlName="name"
+                             [readonly]="!activeUserId"
+                             placeholder="Enter Name"
+                             required>
+                    </div>
+
+                    <div class="px-0 ms-auto text-center d-flex align-items-center">
+                      <button type="button" class="fa-solid fa-x close-x ms-auto" [disabled]="!activeUserId" title="Remove effect"
+                              (click)="removeEffect(categoryOptions.Physical, i)" aria-label="Close"></button>
+                    </div>
+                  </div>
+                  <div>
+                    <textarea class="user-input w-100 px-2" formControlName="description" rows="2" [readonly]="!activeUserId"
+                              placeholder="Enter Description" id="description"></textarea>
+                  </div>
+
+                  <div class="row">
+
+                    <div class="col-lg-2 px-0 d-flex align-items-center justify-content-center">
+                      <input class="px-0 user-input" id="duration" style="width: 60px;"
+                             type="number" formControlName="duration" min="1" max="9"
+                             step="1"
+                             placeholder="1" required>
+                    </div>
+                    <div class="col-lg-10" style="position:relative;">
+                      <select class="form-select user-input pe-4 h-100" data-bs-theme="dark"
+                              [id]="'durationUnitId-' + i"
+                              [attr.disabled]="!activeUserId ? true : null"
+                              formControlName="durationUnitId">
+                        <option *ngFor="let unit of effectDurationUnits" [ngValue]="unit.id">
+                          {{ unit.name }}s
+                        </option>
+                      </select>
+                      <i class="fa-solid fa-chevron-down select-arrow"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+
+          <div class="col-lg-4 d-flex flex-grow-1 px-0 flex-column">
+            <div class="fw-bold mb-2 text-center">
+              <span class="me-3">Items</span>
+              <button class="user-menu-button px-2 py-1" type="button" (click)="createItem()">New</button>
+            </div>
+            <div formArrayName="items" class="overflow-auto effect-wrapper">
+              <div *ngFor="let item of fitems; let i = index"
+                   [formGroupName]="i">
+                <div class="mb-3 px-3">
+                  <div class="d-flex mb-2">
+                    <div class="px-0 flex-fill align-items-center">
+                      <input class="user-input px-2 w-100" id="name"
+                             type="text"
+                             formControlName="name"
+                             [readonly]="!activeUserId"
+                             placeholder="Enter Name"
+                             required>
+                    </div>
+
+                    <div class="px-0 ms-auto text-center d-flex align-items-center">
+                      <button type="button" class="fa-solid fa-x close-x ms-auto" [disabled]="!activeUserId" title="Remove item"
+                              (click)="removeItem(i)" aria-label="Close"></button>
+                    </div>
+                  </div>
+                  <div>
+                    <textarea class="user-input w-100 px-2" formControlName="notes" rows="2" [readonly]="!activeUserId"
+                              placeholder="Enter Notes" id="notes"></textarea>
+                  </div>
+
+                  <div class="d-flex">
+                    <div class="me-3">Quantity</div>
+                    <div class="px-0 d-flex align-items-center justify-content-center">
+                      <input class="px-0 user-input" id="quantity" style="width: 60px;"
+                             type="number" formControlName="quantity" min="0"
+                             step="1"
+                             placeholder="1" required>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+
         </div>
-      </div>
-    </div>
-
-    <div *ngIf="activeTab === tabs.traits" class="flex-grow-1">
-      <div *ngIf="isNew ||  model.get('level')?.value === 0" class="text-center mt-3 fst-italic">
-        Save this page and level up to Level 1 in order to access this tab.
-      </div>
-      <div *ngIf="!isNew && model.get('level')?.value > 0">
-
       </div>
     </div>
     <div *ngIf="activeTab === tabs.skills" class="flex-grow-1">
@@ -389,7 +787,153 @@
         Save this page and level up to Level 1 in order to access this tab.
       </div>
       <div *ngIf="!isNew && model.get('level')?.value > 0">
+        <div class="mx-3 flex-fill row">
+          <div class="col-lg-4">
+            <div class="mb-3 fw-bold">Physical Skills</div>
+            <div class="overflow-auto effect-wrapper">
+              <div *ngFor="let generalSkill of physicalSkills">
+                <div *ngIf="detail.skillIds.includes(generalSkill.id!)" class="d-flex mb-3">
+                  <div class="ms-3 px-2">
+                    <div>
+                      <div>{{generalSkill.name}}</div>
+                      <div class="small mt-1 secondary-text fst-italic">{{generalSkill.description}}</div>
+                    </div>
+                  </div>
+                </div>
+                <div *ngFor="let specializationSkill of generalSkill.childSkills">
+                  <div *ngIf="detail.skillIds.includes(specializationSkill.id!)" class="ms-3 mb-3 d-flex">
+                    <div class="ms-3 px-2">
+                      <div>
+                        <div>{{specializationSkill.name}}</div>
+                        <div class="small mt-1 secondary-text fst-italic">{{specializationSkill.description}}</div>
+                      </div>
+                    </div>
+                  </div>
 
+                  <div *ngFor="let expertiseSkill of specializationSkill.childSkills">
+                    <div *ngIf="detail.skillIds.includes(expertiseSkill.id!)" class="ms-4 mb-3 d-flex">
+                      <div class="ms-3 px-2">
+                        <div>
+                          <div>{{expertiseSkill.name}}</div>
+                          <div class="small mt-1 secondary-text fst-italic">{{expertiseSkill.description}}</div>
+                        </div>
+                      </div>
+                    </div>
+                    <div *ngFor="let methodSkill of expertiseSkill.childSkills">
+                      <div *ngIf="detail.skillIds.includes(methodSkill.id!)" class="ms-5 mb-3 d-flex">
+                        <div class="ms-3 px-2">
+                          <div>
+                            <div>{{methodSkill.name}}</div>
+                            <div class="small mt-1 secondary-text fst-italic">{{methodSkill.description}}</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="col-lg-4">
+            <div class="mb-3 fw-bold">Mental Skills</div>
+
+            <div class="overflow-auto effect-wrapper">
+              <div *ngFor="let generalSkill of mentalSkills">
+                <div *ngIf="detail.skillIds.includes(generalSkill.id!)" class="d-flex mb-3">
+                  <div class="ms-3 px-2">
+                    <div>
+                      <div>{{generalSkill.name}}</div>
+                      <div class="small mt-1 secondary-text fst-italic">{{generalSkill.description}}</div>
+                    </div>
+                  </div>
+                </div>
+                <div *ngFor="let specializationSkill of generalSkill.childSkills">
+                  <div *ngIf="detail.skillIds.includes(specializationSkill.id!)" class="ms-3 mb-3 d-flex">
+                    <div class="ms-3 px-2">
+                      <div>
+                        <div>{{specializationSkill.name}}</div>
+                        <div class="small mt-1 secondary-text fst-italic">{{specializationSkill.description}}</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div *ngFor="let expertiseSkill of specializationSkill.childSkills">
+                    <div *ngIf="detail.skillIds.includes(expertiseSkill.id!)" class="ms-4 mb-3 d-flex">
+                      <div class="ms-3 px-2">
+                        <div>
+                          <div>{{expertiseSkill.name}}</div>
+                          <div class="small mt-1 secondary-text fst-italic">{{expertiseSkill.description}}</div>
+                        </div>
+                      </div>
+                    </div>
+                    <div *ngFor="let methodSkill of expertiseSkill.childSkills">
+                      <div *ngIf="detail.skillIds.includes(methodSkill.id!)" class="ms-5 mb-3 d-flex">
+                        <div class="ms-3 px-2">
+                          <div>
+                            <div>{{methodSkill.name}}</div>
+                            <div class="small mt-1 secondary-text fst-italic">{{methodSkill.description}}</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+
+          </div>
+
+          <div class="col-lg-4">
+            <div class="mb-3 fw-bold">Social Skills</div>
+            <div class=" overflow-auto effect-wrapper">
+              <div *ngFor="let generalSkill of socialSkills">
+                <div *ngIf="detail.skillIds.includes(generalSkill.id!)" class="d-flex mb-3">
+                  <div class="ms-3 px-2">
+                    <div>
+                      <div>{{generalSkill.name}}</div>
+                      <div class="small mt-1 secondary-text fst-italic">{{generalSkill.description}}</div>
+                    </div>
+                  </div>
+                </div>
+                <div *ngFor="let specializationSkill of generalSkill.childSkills">
+                  <div *ngIf="detail.skillIds.includes(specializationSkill.id!)" class="ms-3 mb-3 d-flex">
+                    <div class="ms-3 px-2">
+                      <div>
+                        <div>{{specializationSkill.name}}</div>
+                        <div class="small mt-1 secondary-text fst-italic">{{specializationSkill.description}}</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div *ngFor="let expertiseSkill of specializationSkill.childSkills">
+                    <div *ngIf="detail.skillIds.includes(expertiseSkill.id!)" class="ms-4 mb-3 d-flex">
+                      <div class="ms-3 px-2">
+                        <div>
+                          <div>{{expertiseSkill.name}}</div>
+                          <div class="small mt-1 secondary-text fst-italic">{{expertiseSkill.description}}</div>
+                        </div>
+                      </div>
+                    </div>
+                    <div *ngFor="let methodSkill of expertiseSkill.childSkills">
+                      <div *ngIf="detail.skillIds.includes(methodSkill.id!)" class="ms-5 mb-3 d-flex">
+                        <div class="ms-3 px-2">
+                          <div>
+                            <div>{{methodSkill.name}}</div>
+                            <div class="small mt-1 secondary-text fst-italic">{{methodSkill.description}}</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
     <div *ngIf="activeTab === tabs.powers" class="flex-grow-1">
@@ -398,9 +942,84 @@
       </div>
       <div *ngIf="!isNew && model.get('level')?.value > 0">
 
+
+        <div class="mx-3 flex-fill row">
+          <div class="col-lg-4">
+            <div class="mb-3 fw-bold">Physical Powers</div>
+            <div class=" overflow-auto effect-wrapper">
+              <div *ngFor="let powerSource of powerSourceOptions">
+                <div *ngIf="(specialSourceIds.includes(powerSource.id) || powerSource.id === 0) && (physicalPowers.some(o => o.tabletopCharacterPowerSourceId === powerSource.id))">
+                  <div class="fw-bold mb-3">{{powerSource.name}}</div>
+                  <div *ngFor="let power of physicalPowers">
+                    <div *ngIf="power.tabletopCharacterPowerSourceId === powerSource.id && detail.powerIds.includes(power.id!)" class="ms-2 mb-3 d-flex">
+                      <div class="ms-1 px-2">
+                        <div>
+                          <div>Tier {{power.tier}}: {{power.name}}</div>
+                          <div class="small mt-1 secondary-text fst-italic"><span class="fw-bold primary-text">Description:</span>  {{power.description}}</div>
+                          <div class="small mt-1 secondary-text fst-italic"><span class="fw-bold primary-text">Passive Effect:</span> {{power.passiveEffect}}</div>
+                          <div class="small mt-1 secondary-text fst-italic"><span class="fw-bold primary-text">Free Effect:</span> {{power.freeEffect}}</div>
+                          <div class="small mt-1 secondary-text fst-italic"><span class="fw-bold primary-text">Active Effect:</span> {{power.activeEffect}}</div>
+
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="mb-3">Mental Powers</div>
+            <div class=" overflow-auto effect-wrapper">
+              <div *ngFor="let powerSource of powerSourceOptions">
+                <div *ngIf="(specialSourceIds.includes(powerSource.id) || powerSource.id === 0) && (mentalPowers.some(o => o.tabletopCharacterPowerSourceId === powerSource.id))">
+                  <div class="fw-bold mb-3">{{powerSource.name}}</div>
+                  <div *ngFor="let power of mentalPowers">
+                    <div *ngIf="power.tabletopCharacterPowerSourceId === powerSource.id && detail.powerIds.includes(power.id!)" class="ms-2 mb-3 d-flex">                     
+                      <div class="ms-1 px-2">
+                        <div>
+                          <div>Tier {{power.tier}}: {{power.name}}</div>
+                          <div class="small mt-1 secondary-text fst-italic"><span class="fw-bold primary-text">Description:</span>  {{power.description}}</div>
+                          <div class="small mt-1 secondary-text fst-italic"><span class="fw-bold primary-text">Passive Effect:</span> {{power.passiveEffect}}</div>
+                          <div class="small mt-1 secondary-text fst-italic"><span class="fw-bold primary-text">Free Effect:</span> {{power.freeEffect}}</div>
+                          <div class="small mt-1 secondary-text fst-italic"><span class="fw-bold primary-text">Active Effect:</span> {{power.activeEffect}}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="mb-3">Social Powers</div>
+            <div class=" overflow-auto effect-wrapper">
+              <div *ngFor="let powerSource of powerSourceOptions">
+                <div *ngIf="(specialSourceIds.includes(powerSource.id) || powerSource.id === 0) && (socialPowers.some(o => o.tabletopCharacterPowerSourceId === powerSource.id))">
+                  <div class="fw-bold mb-3">{{powerSource.name}}</div>
+                  <div *ngFor="let power of socialPowers">
+                    <div *ngIf="power.tabletopCharacterPowerSourceId === powerSource.id && detail.powerIds.includes(power.id!)" class="ms-2 mb-3 d-flex">
+                      <div class="ms-1 px-2">
+                        <div>
+                          <div>Tier {{power.tier}}: {{power.name}}</div>
+                          <div class="small mt-1 secondary-text fst-italic"><span class="fw-bold primary-text">Description:</span>  {{power.description}}</div>
+                          <div class="small mt-1 secondary-text fst-italic"><span class="fw-bold primary-text">Passive Effect:</span> {{power.passiveEffect}}</div>
+                          <div class="small mt-1 secondary-text fst-italic"><span class="fw-bold primary-text">Free Effect:</span> {{power.freeEffect}}</div>
+                          <div class="small mt-1 secondary-text fst-italic"><span class="fw-bold primary-text">Active Effect:</span> {{power.activeEffect}}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   </form>
+  <app-tabletop-character-level-up-modal [powers]="powers" [skills]="skills" (submitted)="onLevelUp($event)"></app-tabletop-character-level-up-modal>
 </div>
 
 

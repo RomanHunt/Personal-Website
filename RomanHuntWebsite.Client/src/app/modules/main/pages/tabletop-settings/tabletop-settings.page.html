@@ -200,14 +200,20 @@
       <h3 class="text-white text-center">Skills</h3>
       <div class="mt-2 d-flex align-items-center">
         <button class="user-menu-button mx-3 px-2 py-1" type="submit" [disabled]="model.invalid || confirming || !activeUserId || !model.dirty">Save</button>
-        <button class="user-menu-button px-2 py-1" type="button" [disabled]="!activeUserId" (click)="createSkill(skillLevels.General, null)">New Skill (General)</button>       
+        <button class="user-menu-button px-2 py-1" type="button" [disabled]="!activeUserId" (click)="createSkill(skillLevels.General, null)">New Skill (General)</button>
+        <span class="mx-2">Filter by Category</span>
+        <select (change)="onSkillCategoryFilter($event)">
+          <option *ngFor="let category of categoryFilterOptions" [value]="category.id">
+            {{ category.name }}
+          </option>
+        </select>
       </div>
       <div class="mt-5">
         <div formArrayName="skills">
-          <div *ngIf="skills.length === 0" class="text-center mt-3 fst-italic">
+          <div *ngIf="fs.length === 0" class="text-center mt-3 fst-italic">
             No skills have been created yet.
           </div>
-          <div *ngIf="skills.length > 0" class="powers-scroll-container">
+          <div *ngIf="fs.length > 0" class="powers-scroll-container">
             <div class="d-flex mx-3 flex-nowrap sticky-top powers-header py-0">
               <div class="col-name text-center fw-bold">
                 General Skill Name
@@ -226,7 +232,7 @@
             <div *ngFor="let skill of fs; let generalIndex = index"
                  [formGroupName]="generalIndex">
 
-              <div class="mx-3 mt-3 py-3">
+              <div *ngIf="filteredSkillCategory === skill.value.categoryId || filteredSkillCategory === -1" class="mx-3 mt-3 py-3">
                 <div class="d-flex flex-nowrap">
                   <div class="col-name">
                     <div class="d-flex align-items-center justify-content-center flex-column">
@@ -236,8 +242,27 @@
                              [readonly]="!activeUserId"
                              placeholder="Enter Name"
                              required>
-                      <button class="user-menu-button px-2 mt-3 py-1" type="button" [disabled]="!activeUserId"
-                              (click)="createSkill(skillLevels.Specialization, skill.value.id, generalIndex)">New Skill (Specialization)</button>
+
+                      <div class="d-flex align-tems-center justify-content-center">
+                        <!-- Expand/Collapse -->
+                        <span class="fa-solid mt-4 text-pointer me-4"
+                              [class.fa-chevron-down]="skillExpandedIndex !== generalIndex"
+                              [class.fa-chevron-up]="skillExpandedIndex === generalIndex"
+                              (click)="toggleSkillExpanded(generalIndex)"
+                              [attr.aria-expanded]="skillExpandedIndex === generalIndex"
+                              title="Expand/Collapse Skill"
+                              aria-label="Expand or collapse skill">
+                        </span>
+
+                        <button class="user-menu-button px-2 mt-3 py-1" type="button" [disabled]="!activeUserId"
+                                (click)="createSpecialization(generalIndex, skill)">
+                          New Specialization
+                        </button>
+
+                      </div>
+
+
+
                     </div>
 
 
@@ -261,65 +286,188 @@
                     <span class="me-3">
                       {{skill.value.characterCount}}
                     </span>
-                    <button *ngIf="skill.value.characterCount === 0" type="button" class="fa-solid fa-x close-x ms-auto" [disabled]="!activeUserId" title="Remove skill" (click)="removeSkill(skill.value, generalIndex, null, null, null)"
+                    <button *ngIf="skill.value.characterCount === 0" type="button" class="fa-solid fa-x close-x ms-auto" [disabled]="!activeUserId" title="Remove skill" (click)="removeSkill(skill)"
                             aria-label="Close"></button>
                   </div>
                 </div>
 
-                <div>
+                <!-- Nested Skills -->
+                <div class="skill-details" [class.expanded]="skillExpandedIndex === generalIndex">
+                  <div class="skill-details-inner">
+                    <!-- Specialization Skills -->
+                    <div formArrayName="childSkills">
 
-                  <div *ngFor="let specializationSkill of skill.controls.childSkills.controls; let specializationIndex = index" [formGroupName]="specializationIndex">
-                    <div class="me-3 ms-4 mt-3 py-3">
-                      <div class="d-flex flex-nowrap">
-                        <div class="col-name">
-                          <div class="d-flex align-items-center justify-content-center flex-column">
-                            <input class="user-input w-100" id="name"
-                                   type="text"
-                                   formControlName="name"
-                                   [readonly]="!activeUserId"
-                                   placeholder="Enter Name"
-                                   required>
-                            <button class="user-menu-button px-2 mt-3 py-1" type="button" [disabled]="!activeUserId"
-                                    (click)="createSkill(skillLevels.Expertise, skill.value.id, generalIndex, specializationIndex)">
-                              New Skill (Expertise)
-                            </button>
+                      <div *ngFor="let specializationSkill of getChildSkills(skill).controls; let specializationIndex = index"
+                           [formGroupName]="specializationIndex">
+                        <div class="me-3 ms-4 mt-3 py-3">
+                          <div class="d-flex flex-nowrap">
+                            <div class="col-name">
+                              <div class="d-flex align-items-center justify-content-center flex-column">
+
+                                <input class="user-input w-100"
+                                       type="text"
+                                       formControlName="name"
+                                       [readonly]="!activeUserId"
+                                       placeholder="Enter Name"
+                                       required>
+
+                                <button class="user-menu-button px-2 mt-3 py-1"
+                                        type="button"
+                                        [disabled]="!activeUserId"
+                                        (click)="createSkill(skillLevels.Expertise, specializationSkill)">
+                                  New Expertise
+                                </button>
+
+                              </div>
+                            </div>
+
+                            <div class="col-desc">
+                              <textarea class="user-input w-100"
+                                        formControlName="description"
+                                        rows="4"
+                                        [readonly]="!activeUserId"
+                                        placeholder="Enter Description">
+                                    placeholder="Enter Description">
+                          </textarea>
+                            </div>
+
+                            <div class="col-count text-center d-flex align-items-center">
+                              <span class="me-3">
+                                {{ specializationSkill.value.characterCount }}
+                              </span>
+
+                              <button *ngIf="specializationSkill.value.characterCount === 0"
+                                      type="button"
+                                      class="fa-solid fa-x close-x ms-auto"
+                                      [disabled]="!activeUserId"
+                                      title="Remove skill"
+                                      (click)="removeSkill(specializationSkill)"
+                                      aria-label="Close">
+                              </button>
+                            </div>
+
                           </div>
+                          <!-- Expertise Skills -->
+                          <div formArrayName="childSkills">
+
+                            <div *ngFor="let expertiseSkill of getChildSkills(specializationSkill).controls; let expertiseIndex = index"
+                                 [formGroupName]="expertiseIndex">
+
+                              <div class="me-3 ms-4 mt-3 py-3">
+                                <div class="d-flex flex-nowrap">
+
+                                  <div class="col-name">
+                                    <div class="d-flex align-items-center justify-content-center flex-column">
+
+                                      <input class="user-input w-100"
+                                             type="text"
+                                             formControlName="name"
+                                             [readonly]="!activeUserId"
+                                             placeholder="Enter Name"
+                                             required>
+
+                                      <button class="user-menu-button px-2 mt-3 py-1"
+                                              type="button"
+                                              [disabled]="!activeUserId"
+                                              (click)="createSkill(skillLevels.Methods, expertiseSkill)">
+                                        New Method
+                                      </button>
+
+                                    </div>
+                                  </div>
+
+                                  <div class="col-desc">
+                                    <textarea class="user-input w-100"
+                                              formControlName="description"
+                                              rows="4"
+                                              [readonly]="!activeUserId"
+                                              placeholder="Enter Description">
+                                 </textarea>
+                                  </div>
+
+                                  <div class="col-count text-center d-flex align-items-center">
+                                    <span class="me-3">
+                                      {{ expertiseSkill.value.characterCount }}
+                                    </span>
+
+                                    <button *ngIf="expertiseSkill.value.characterCount === 0"
+                                            type="button"
+                                            class="fa-solid fa-x close-x ms-auto"
+                                            [disabled]="!activeUserId"
+                                            title="Remove skill"
+                                            (click)="removeSkill(expertiseSkill)"
+                                            aria-label="Close">
+                                    </button>
+                                  </div>
+
+                                </div>
 
 
-                        </div>
-                        <div class="col-desc">
-                          <textarea class="user-input w-100" formControlName="description" rows="4" [readonly]="!activeUserId"
-                                    placeholder="Enter Description" id="description"></textarea>
-                        </div>
-                        <div class="col-count text-center d-flex align-items-center">
-                          <span class="me-3">
-                            {{specializationSkill.value.characterCount}}
-                          </span>
-                          <button *ngIf="specializationSkill.value.characterCount === 0" type="button" class="fa-solid fa-x close-x ms-auto" [disabled]="!activeUserId" title="Remove skill" (click)="removeSkill(skill.value, generalIndex, specializationIndex, null, null)"
-                                  aria-label="Close"></button>
-                        </div>
-                      </div>
-                    </div>
+                                <!-- Method Skills -->
+                                <div formArrayName="childSkills">
 
+                                  <div *ngFor="let methodSkill of getChildSkills(expertiseSkill).controls; let methodIndex = index"
+                                       [formGroupName]="methodIndex">
 
+                                    <div class="me-3 ms-4 mt-3 py-3">
+                                      <div class="d-flex flex-nowrap">
+
+                                        <div class="col-name">
+                                          <input class="user-input w-100"
+                                                 type="text"
+                                                 formControlName="name"
+                                                 [readonly]="!activeUserId"
+                                                 placeholder="Enter Name"
+                                                 required>
+                                        </div>
+
+                                        <div class="col-desc">
+                                          <textarea class="user-input w-100"
+                                                    formControlName="description"
+                                                    rows="4"
+                                                    [readonly]="!activeUserId"
+                                                    placeholder="Enter Description">
+                                      </textarea>
+                                        </div>
+
+                                        <div class="col-count text-center d-flex align-items-center">
+                                          <span class="me-3">
+                                            {{ methodSkill.value.characterCount }}
+                                          </span>
+
+                                          <button *ngIf="methodSkill.value.characterCount === 0"
+                                                  type="button"
+                                                  class="fa-solid fa-x close-x ms-auto"
+                                                  [disabled]="!activeUserId"
+                                                  title="Remove skill"
+                                                  (click)="removeSkill(methodSkill)"
+                                                  aria-label="Close">
+                                          </button>
+                                        </div>
+
+                                      </div>
+                                    </div>
+
+                                  </div>
+                                </div>
+                              </div> <!-- Expertise skill FormGroup -->
+                            </div>  <!-- Expertise *ngFor -->
+                          </div>  <!-- Expertise childSkills FormArray -->
+                        </div> <!-- Specialization skill container -->
+                      </div> <!-- Specialization *ngFor -->
+                    </div>  <!-- Specialization childSkills FormArray -->
                   </div>
-
-
                 </div>
 
 
 
-              </div>
-            </div>
+
+              </div> <!-- General skill container -->
+            </div> <!-- General *ngFor -->
           </div>
         </div>
       </div>
     </div>
-
-
-
-
-
   </form>
 </div>
 

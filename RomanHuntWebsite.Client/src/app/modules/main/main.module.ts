@@ -13,6 +13,7 @@ import { CrewLoungePage } from '../main/pages/crew-lounge/crew-lounge.page';
 import { TabletopSettingsPage } from '../main/pages/tabletop-settings/tabletop-settings.page';
 import { TabletopCharacterListPage } from '../main/pages/tabletop-character-list/tabletop-character-list.page';
 import { TabletopCharacterPage } from '../main/pages/tabletop-character/tabletop-character.page';
+import { TabletopCharacterLevelUpModalComponent } from '../main/components/tabletop-character-level-up-modal/tabletop-character-level-up-modal.component';
 
 const MODULE_ROUTES: Routes = [
   {
@@ -65,7 +66,8 @@ const MODULE_ROUTES: Routes = [
     CrewLoungePage,
     TabletopSettingsPage,
     TabletopCharacterListPage,
-    TabletopCharacterPage
+    TabletopCharacterPage,
+    TabletopCharacterLevelUpModalComponent
   ],
   imports: [
     CommonModule,

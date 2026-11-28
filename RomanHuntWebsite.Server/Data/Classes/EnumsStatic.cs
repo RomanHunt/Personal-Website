@@ -44,9 +44,33 @@ namespace RomanHuntWebsite.Server.EnumsStatic
         Sapphire,
         Arcane,
         Spirit,
-        Thelemics
+        Thelemics,
+        Therianthropy,
+        Vampirism
     }
 
+    [ExportTsEnum]
+    public enum TabletopCharacterTemplate
+    {
+        Amber,
+        AmberPure,
+        Amethyst,
+        AmethystPure,
+        Andarra,
+        AndarraPure,
+        Diamond,
+        DiamondPure,
+        Emerald,
+        EmeraldPure,
+        Ruby,
+        RubyPure,
+        Sapphire,
+        Arcanist,
+        Psychic,
+        Thelemar,
+        Therianthrope,
+        Vampire
+    }
 
 }
 

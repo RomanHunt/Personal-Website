@@ -217,8 +217,10 @@ namespace RomanHuntWebsite.Server.Data.Models
         public User UserUpdatedBy { get; set; } = null!;
         public bool IsMale { get; set; }
         public string? Notes { get; set; }
+        public int BonusCategoryId { get; set; }
         public ICollection<TabletopCharacterPower> TabletopCharacterPowers { get; set; } = new List<TabletopCharacterPower>();
         public ICollection<TabletopCharacterFaction> TabletopCharacterFactions { get; set; } = new List<TabletopCharacterFaction>();
+        public ICollection<TabletopCharacterSkill> TabletopCharacterSkills { get; set; } = new List<TabletopCharacterSkill>();
     }
 
     [Table("TabletopPowers")] // Maps this class explicitly to a MySQL table
