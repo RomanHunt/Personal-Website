@@ -95,6 +95,12 @@ namespace RomanHuntWebsite.Server.Controllers.Api
             return await _baseManager.UploadAvatarAsync(userId, avatar);
         }
 
+        [HttpPost("[action]/{characterId}")]
+        public async Task<SetImageReturn> UploadTabletopCharacterImage(int characterId, [FromForm] IFormFile avatar, [FromForm] bool isPrimary)
+        {
+            return await _baseManager.UploadTabletopCharacterImageAsync(characterId, avatar, isPrimary);
+        }
+
         [HttpGet("[action]/{userId}")]
         public async Task<UserSettings> UserSettings(int userId)
         {
@@ -136,6 +142,30 @@ namespace RomanHuntWebsite.Server.Controllers.Api
         public async Task<TabletopSettingsSave> SaveTabletopSettings(TabletopSettingsDetail detail)
         {
             return await _baseManager.SaveTabletopSettingsAsync(detail);
+        }
+
+        [HttpPatch("[action]/{imageId}")]
+        public async Task<TabletopImageUpdate> TabletopCharacterImageSetPrimary(int imageId)
+        {
+            return await _baseManager.TabletopCharacterImageSetPrimaryAsync(imageId);
+        }
+
+        [HttpDelete("[action]/{imageId}")]
+        public async Task<TabletopImageUpdate> DeleteTabletopCharacterImage(int imageId)
+        {
+            return await _baseManager.DeleteTabletopCharacterImageAsync(imageId);
+        }
+
+        [HttpGet("[action]/{userId}")]
+        public async Task<TabletopCharacterSheetCharacters> UserTabletopCharacters(int userId)
+        {
+            return await _baseManager.GetUserTabletopCharactersAsync(userId);
+        }
+
+        [HttpGet("[action]/{characterId}")]
+        public async Task<TabletopCharacterSheet> UserTabletopCharacterSheet(int characterId)
+        {
+            return await _baseManager.GetTabletopCharacterSheetAsync(characterId);
         }
     }
 }

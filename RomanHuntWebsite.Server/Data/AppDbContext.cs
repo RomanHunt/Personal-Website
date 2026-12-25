@@ -27,6 +27,7 @@ namespace RomanHuntWebsite.Server.Data
         public DbSet<TabletopCharacterFaction> TabletopCharacterFactions { get; set; }
         public DbSet<TabletopSkill> TabletopSkills { get; set; }
         public DbSet<TabletopCharacterSkill> TabletopCharacterSkills { get; set; }
+        public DbSet<TabletopCharacterImage> TabletopCharacterImages { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -79,7 +80,6 @@ namespace RomanHuntWebsite.Server.Data
                 .WithMany(u => u.TabletopCharacterUpdates)
                 .HasForeignKey(t => t.UpdatedBy)
                 .OnDelete(DeleteBehavior.Cascade);
-
 
             // Converter to ensure DateTime is always treated as UTC when read from DB
             var utcConverter = new ValueConverter<DateTime, DateTime>(

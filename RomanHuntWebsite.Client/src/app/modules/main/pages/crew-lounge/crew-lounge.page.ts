@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthService, UserSession } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-crew-lounge',
@@ -9,10 +10,15 @@ import { Router } from '@angular/router';
 })
 export class CrewLoungePage implements OnInit {
   loaded = false;
+  userSession$: UserSession;
+  activeUserId: number;
 
-  constructor() { }
+  constructor(private authSvc: AuthService) {
+    this.userSession$ = authSvc.currentUserValue;
+  }
 
   ngOnInit(): void {
+    this.activeUserId = Number(this.userSession$.userId);
 
   }
 }

@@ -219,6 +219,19 @@ html, body {
   background-color: $secondary-bg;
   cursor: pointer;
 }
+
+.dice-roll-button {
+  border-radius: 15px;
+  color: $primary-text;
+  background-color: $secondary-bg;
+}
+
+.dice-roll-button:hover {
+    color: $primary-text;
+    background-color: $primary-bg;
+    cursor: pointer;
+}
+
 ///////////
 
 
@@ -771,6 +784,78 @@ html, body {
 .effect-wrapper {
   height: calc(100vh - 320px); /* Strictly fills the exact remaining screen height */
   height: calc(100dvh - 320px); /* Strictly fills the exact remaining screen height */
+}
+
+
+.character-image-holder{
+    height: 400px;
+    width: 300px;
+    overflow: auto;
+//    background-color: $secondary-bg;
+}
+
+.character-image-width{
+    width: 300px;
+}
+
+.character-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+//  display: block; /* Removes extra space below the image */
+  object-fit: contain;
+}
+
+.character-sheet-box{
+    background-color: $secondary-bg;
+    color: $primary-text;
+    border: solid $secondary-text 1px;
+}
+
+app-my-characters {
+  .table * {
+    border-color: $secondary-text;
+    color: $primary-text;
+    background-color: $secondary-bg;
+  }
+
+  .sticky-top {
+    background-color: $secondary-bg;
+    color: $primary-text;
+    border: solid $secondary-text 1px;
+  }
+}
+
+.sticky-table {
+  border-collapse: separate;
+  border-spacing: 0;
+
+  td {
+    border-bottom: solid $secondary-text 1px;
+  }
+
+  .sticky-table th:first-child,
+  .sticky-table td:first-child {
+    border-left: 0;
+  }
+
+  .sticky-table th:last-child,
+  .sticky-table td:last-child {
+    border-right: 0;
+  }
+
+  .sticky-table thead th {
+    border-bottom: solid $secondary-text 1px;
+    border-top: solid $secondary-text 1px;
+  }
+}
+
+.dice-roll-logs{
+    font-style:italic;
+    max-height: 100px;
+    overflow: auto;
+    margin-bottom: 0;   
 }
 
 // --- Desktop & Mobile Display Toggling ---

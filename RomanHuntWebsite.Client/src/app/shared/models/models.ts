@@ -280,6 +280,19 @@ export interface SetAvatarReturn {
  * Any changes made to this file can be lost when this file is regenerated.
  */
 
+
+export interface SetImageReturn {
+    responseMessage: string | null;
+    successful: boolean;
+    image: KeyValue | null;
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
 export enum TabletopCharacterCategory {
     Physical = 0,
     Mental = 1,
@@ -454,6 +467,75 @@ export interface TabletopCharacterSave {
  * Any changes made to this file can be lost when this file is regenerated.
  */
 
+
+export interface TabletopCharacterSheetCharacters {
+    characters: KeyValue[];
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+
+export interface TabletopCharacterSheet {
+    id: number | null;
+    name: string | null;
+    species: string | null;
+    isMale: boolean;
+    age: string | null;
+    level: number;
+    strength: number;
+    dexterity: number;
+    vitality: number;
+    logic: number;
+    wit: number;
+    willpower: number;
+    charisma: number;
+    resolution: number;
+    empathy: number;
+    physicalPool: number;
+    mentalPool: number;
+    socialPool: number;
+    physicalPoolMax: number;
+    mentalPoolMax: number;
+    socialPoolMax: number;
+    archetypes: string[];
+    positivePhysicalTraits: string[];
+    negativePhysicalTraits: string[];
+    positiveMentalTraits: string[];
+    negativeMentalTraits: string[];
+    positiveSocialTraits: string[];
+    negativeSocialTraits: string[];
+    inspiration: number;
+    items: TabletopCharacterItem[];
+    specialPools: TabletopCharacterSpecialPool[];
+    physicalSkills: TabletopCharacterSkill[];
+    mentalSkills: TabletopCharacterSkill[];
+    socialSkills: TabletopCharacterSkill[];
+    physicalStressLethal: number;
+    physicalStressNonlethal: number;
+    mentalStressLethal: number;
+    mentalStressNonlethal: number;
+    socialStressLethal: number;
+    socialStressNonlethal: number;
+    physicalEffects: TabletopCharacterEffect[];
+    mentalEffects: TabletopCharacterEffect[];
+    socialEffects: TabletopCharacterEffect[];
+    factions: string[];
+    images: string[];
+    templates: string[];
+    powers: TabletopPower[];
+    skills: TabletopCharacterSkill[];
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
 export enum TabletopCharacterSkillLevel {
     General = 0,
     Specialization = 1,
@@ -571,6 +653,7 @@ export interface TabletopCharacterView {
     powers: TabletopPower[];
     skills: TabletopCharacterSkill[];
     templates: KeyValue[];
+    images: KeyValue[];
 }
 
 
@@ -595,6 +678,17 @@ export interface TabletopFaction {
     name: string | null;
     description: string | null;
     characterCount: number;
+}
+
+
+/**
+ * This is a TypeGen auto-generated file.
+ * Any changes made to this file can be lost when this file is regenerated.
+ */
+
+export interface TabletopImageUpdate {
+    errorMessage: string | null;
+    successful: boolean;
 }
 
 

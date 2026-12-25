@@ -7,13 +7,21 @@
       <div class="small secondary-text fst-italic">
         View and edit sheets for characters in the tabletop campaign.
       </div>
-    </div>    
+    </div>
     <div>
       <div class="mb-2">
         <a class="nav-link text-pointer" style="width:fit-content" routerLink="/crew-lounge/tabletop-settings">Global Tabletop Settings</a>
       </div>
       <div class="secondary-text small fst-italic">
         Edit global tabletop settings, including lists of factions, powers, and skills.
+      </div>
+    </div>
+    <div *ngIf="activeUserId" class="mt-3">
+      <div class="mb-2">
+        <a class="nav-link text-pointer" style="width:fit-content" routerLink="/crew-lounge/my-characters">My Tabletop Character Sheets</a>
+      </div>
+      <div class="secondary-text small fst-italic">
+        View character sheets for your tabletop characters and use them for dice rolls. 
       </div>
     </div>
   </div>

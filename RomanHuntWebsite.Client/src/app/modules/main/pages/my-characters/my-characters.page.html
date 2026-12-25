@@ -1,0 +1,481 @@
+<div *ngIf="loaded" class="hero-section flex-grow-1 primary-text">
+  <div class="mt-3 mx-3 p-3 d-flex" [class.flex-column]="isMobile">
+    <div class="character-image-width px-0 " style="position:relative;" [class.ms-auto]="isMobile" [class.me-auto]="isMobile" [class.mb-3]="isMobile">
+      <select #characterSelect class="form-select user-input text-center fw-bold px-3" data-bs-theme="dark" (change)="loadCharacterSheet(characterSelect.value)">
+        <option *ngFor="let character of characters" [value]="character.id">
+          {{ character.name }}
+        </option>
+      </select>
+      <i class="fa-solid fa-chevron-down select-arrow"></i>
+    </div>
+    <div *ngIf="sheetLoaded" class="ms-3 fw-bold d-flex align-items-center">
+      <span>
+        {{sheet.isMale? 'Male' : 'Female'}} {{sheet.species}}
+      </span>
+      <span class="ms-3">Age: {{sheet.age}}</span>
+    </div>
+  </div>
+
+  <div *ngIf="!sheetLoaded && characters.length > 0" class="justify-content-center align-items-center h-100 d-flex">
+    <div class="spinner"></div>
+  </div>
+
+  <div *ngIf="sheetLoaded" class="d-flex flex-column">
+    <div class="mt-3 px-0 mx-3 row d-flex justify-content-center" [class.overflow-auto]="isMobile" style="max-height: 450px">
+      <div class="character-image-width">
+        <div class="character-image-holder d-flex justify-content-center align-items-center">
+          <img *ngIf="activeImage" [src]="activeImage"
+               alt="Active Image"
+               class="character-image" />
+        </div>
+        <div class="w-100 mt-2 text-center">
+          <span class="fa-solid fa-caret-left text-pointer me-3" (click)="previousImage()"></span>
+          <span class="fa-solid fa-caret-right text-pointer ms-3" (click)="nextImage()"></span>
+        </div>
+      </div>
+      <div class="col-lg-2">
+        <div class="character-sheet-box p-3">
+          <span *ngIf="sheet.archetypes.length > 0" class="fw-bold"> {{sheet.archetypes[0]}}</span>
+          <span class="float-end fw-bold">Level: {{sheet.level}}</span>
+        </div>
+        <div class="mt-3">
+          <table class="mx-0 fw-bold table table-bordered">
+            <tbody>
+              <tr>
+                <td>Strength</td>
+                <td class="text-center">{{sheet.strength}}</td>
+              </tr>
+              <tr>
+                <td>Dexterity</td>
+                <td class="text-center">{{sheet.dexterity}}</td>
+              </tr>
+              <tr>
+                <td>Vitality</td>
+                <td class="text-center">{{sheet.vitality}}</td>
+              </tr>
+              <tr>
+                <td>Logic</td>
+                <td class="text-center">{{sheet.logic}}</td>
+              </tr>
+              <tr>
+                <td>Wit</td>
+                <td class="text-center">{{sheet.wit}}</td>
+              </tr>
+              <tr>
+                <td>Willpower</td>
+                <td class="text-center">{{sheet.willpower}}</td>
+              </tr>
+              <tr>
+                <td>Charisma</td>
+                <td class="text-center">{{sheet.charisma}}</td>
+              </tr>
+              <tr>
+                <td>Empathy</td>
+                <td class="text-center">{{sheet.empathy}}</td>
+              </tr>
+              <tr>
+                <td>Resolution</td>
+                <td class="text-center">{{sheet.resolution}}</td>
+              </tr>
+
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+
+
+
+
+      <div class="col-lg-3 d-flex flex-column h-100">
+        <div class="character-sheet-box p-3">
+          <span class="fw-bold">Inspiration: {{sheet.inspiration}}</span>
+        </div>
+        <div class="mt-3">
+          <table class="mx-0 fw-bold table table-bordered">
+            <thead>
+              <tr>
+                <td class="text-center">Stress</td>
+                <td class="text-center">Lethal</td>
+                <td class="text-center">Non-lethal</td>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Physical</td>
+                <td class="text-center">{{sheet.physicalStressLethal}}</td>
+                <td class="text-center">{{sheet.physicalStressNonlethal}}</td>
+              </tr>
+              <tr>
+                <td>Mental</td>
+                <td class="text-center">{{sheet.mentalStressLethal}}</td>
+                <td class="text-center">{{sheet.mentalStressNonlethal}}</td>
+              </tr>
+              <tr>
+                <td>Social</td>
+                <td class="text-center">{{sheet.socialStressLethal}}</td>
+                <td class="text-center">{{sheet.socialStressNonlethal}}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="p-0 mt-3 overflow-y-auto character-sheet-box flex-fill">
+          <table class="m-0 p-0 fw-bold table table-bordered sticky-table">
+            <thead class="sticky-top">
+              <tr>
+                <td class="text-center">Pool</td>
+                <td class="text-center">Current</td>
+                <td class="text-center">Maximum</td>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Physical</td>
+                <td class="text-center">{{sheet.physicalPool}}</td>
+                <td class="text-center">{{sheet.physicalPoolMax}}</td>
+              </tr>
+              <tr>
+                <td>Mental</td>
+                <td class="text-center">{{sheet.mentalPool}}</td>
+                <td class="text-center">{{sheet.mentalPoolMax}}</td>
+              </tr>
+              <tr>
+                <td>Social</td>
+                <td class="text-center">{{sheet.socialPool}}</td>
+                <td class="text-center">{{sheet.socialPoolMax}}</td>
+              </tr>
+
+              <tr *ngFor="let pool of sheet.specialPools">
+                <td>{{pool.name}}</td>
+                <td class="text-center">{{pool.currentValue}}</td>
+                <td class="text-center">{{pool.maxValue}}</td>
+              </tr>
+
+
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+      <div class="col-lg d-flex flex-column h-100" [class.mt-3]="isMobile">
+
+        <div class="d-flex justify-content-center align-items-center character-sheet-box p-3">
+          <div class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.effects" (click)="setActiveTab(tabs.effects)">Effects</div>
+          <div class="mx-3">|</div>
+          <div class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.traits"
+               (click)="setActiveTab(tabs.traits)">Traits</div>
+          <div class="mx-3">|</div>
+          <div class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.skills"
+               (click)="setActiveTab(tabs.skills)">Skills</div>
+          <div class="mx-3">|</div>
+          <div class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.powers"
+               (click)="setActiveTab(tabs.powers)">Powers</div>
+          <div class="mx-3">|</div>
+          <div class="tabletop-settings-tab" [class.fw-bold]="activeTab === tabs.items"
+               (click)="setActiveTab(tabs.items)">Items</div>
+        </div>
+        <div class="mt-3 overflow-auto character-sheet-box h-100">
+          <div *ngIf="activeTab === tabs.effects" class="h-100">
+            <div *ngIf="sheet.physicalEffects.length > 0" class="p-0 h-100 overflow-y-auto" style="max-height: 382px;">
+              <table class="mx-0 fw-bold table table-bordered sticky-table mb-0">
+                <thead class="sticky-top">
+                  <tr>
+                    <td class="text-center">Name</td>
+                    <td class="text-center">Description</td>
+                    <td class="text-center">Duration</td>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let effect of sheet.physicalEffects">
+                    <td>{{effect.name}}</td>
+                    <td>{{effect.description}}</td>
+                    <td>{{effect.duration}} {{getEffectDurationCategory(effect.durationUnitId, effect.duration)}}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div *ngIf="activeTab === tabs.traits" class="h-100">
+            <div class="p-0 h-100 overflow-y-auto" style="max-height: 382px;">
+              <table class="mx-0 fw-bold table table-bordered sticky-table mb-0">
+                <thead class="sticky-top">
+                  <tr>
+                    <td class="text-center">Type</td>
+                    <td class="text-center">Name</td>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let trait of sheet.positivePhysicalTraits">
+                    <td>Physical (Positive)</td>
+                    <td>{{trait}}</td>
+                  </tr>
+                  <tr *ngFor="let trait of sheet.negativePhysicalTraits">
+                    <td>Physical (Negative)</td>
+                    <td>{{trait}}</td>
+                  </tr>
+                  <tr *ngFor="let trait of sheet.positiveMentalTraits">
+                    <td>Mental (Positive)</td>
+                    <td>{{trait}}</td>
+                  </tr>
+                  <tr *ngFor="let trait of sheet.negativeMentalTraits">
+                    <td>Mental (Negative)</td>
+                    <td>{{trait}}</td>
+                  </tr>
+                  <tr *ngFor="let trait of sheet.positiveSocialTraits">
+                    <td>Social (Positive)</td>
+                    <td>{{trait}}</td>
+                  </tr>
+                  <tr *ngFor="let trait of sheet.negativeSocialTraits">
+                    <td>Social (Negative)</td>
+                    <td>{{trait}}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div *ngIf="activeTab === tabs.skills" class="h-100">
+            <div class="p-3 h-100 m-0 overflow-y-auto row" style="max-height: 382px;">
+              <div class="col-lg-4 px-0">
+                <h5 class="fw-bold mb-3 text-center">Physical</h5>
+                <ul>
+                  <li *ngFor="let skill of physicalSkills">
+                    <div class="fw-bold" [title]="skill.description">{{skill.name}}</div>
+                    <ul>
+                      <li *ngFor="let specialization of skill.childSkills">
+                        <div class="fw-bold" [title]="specialization.description">{{specialization.name}}</div>
+                        <ul>
+                          <li *ngFor="let expertise of specialization.childSkills">
+                            <div class="fw-bold" [title]="expertise.description">{{expertise.name}}</div>
+                            <ul>
+                              <li *ngFor="let method of expertise.childSkills">
+                                <div class="fw-bold" [title]="method.description">{{method.name}}</div>
+                              </li>
+                            </ul>
+                          </li>
+                        </ul>
+                      </li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="col-lg-4 px-0">
+                <h5 class="fw-bold mb-3 text-center">Mental</h5>
+                <ul>
+                  <li *ngFor="let skill of mentalSkills">
+                    <div class="fw-bold" [title]="skill.description">{{skill.name}}</div>
+                    <ul>
+                      <li *ngFor="let specialization of skill.childSkills">
+                        <div class="fw-bold" [title]="specialization.description">{{specialization.name}}</div>
+                        <ul>
+                          <li *ngFor="let expertise of specialization.childSkills">
+                            <div class="fw-bold" [title]="expertise.description">{{expertise.name}}</div>
+                            <ul>
+                              <li *ngFor="let method of expertise.childSkills">
+                                <div class="fw-bold" [title]="method.description">{{method.name}}</div>
+                              </li>
+                            </ul>
+                          </li>
+                        </ul>
+                      </li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="col-lg-4 px-0">
+                <h5 class="fw-bold mb-3 text-center">Social</h5>
+                <ul>
+                  <li *ngFor="let skill of socialSkills">
+                    <div class="fw-bold" [title]="skill.description">{{skill.name}}</div>
+                    <ul>
+                      <li *ngFor="let specialization of skill.childSkills">
+                        <div class="fw-bold" [title]="specialization.description">{{specialization.name}}</div>
+                        <ul>
+                          <li *ngFor="let expertise of specialization.childSkills">
+                            <div class="fw-bold" [title]="expertise.description">{{expertise.name}}</div>
+                            <ul>
+                              <li *ngFor="let method of expertise.childSkills">
+                                <div class="fw-bold" [title]="method.description">{{method.name}}</div>
+                              </li>
+                            </ul>
+                          </li>
+                        </ul>
+                      </li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+
+            </div>
+          </div>
+
+
+          <div *ngIf="activeTab === tabs.powers" class="h-100">
+            <div class="p-3 h-100 m-0 overflow-y-auto row" style="max-height: 382px;">
+              <div class="col-lg-4 px-0">
+                <h5 class="fw-bold mb-3 text-center">Physical</h5>
+                <ul>
+                  <li *ngFor="let power of physicalPowers">
+                    <div class="fw-bold" [title]="power.description">{{power.name}}</div>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="col-lg-4 px-0">
+                <h5 class="fw-bold mb-3 text-center">Mental</h5>
+                <ul>
+                  <li *ngFor="let power of mentalPowers">
+                    <div class="fw-bold" [title]="power.description">{{power.name}}</div>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="col-lg-4 px-0">
+                <h5 class="fw-bold mb-3 text-center">Social</h5>
+                <ul>
+                  <li *ngFor="let power of socialPowers">
+                    <div class="fw-bold" [title]="power.description">{{power.name}}</div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="activeTab === tabs.items" class="h-100">
+            <div *ngIf="sheet.items.length > 0" class="p-0 h-100 overflow-y-auto" style="max-height: 348px;">
+              <table class="mx-0 fw-bold table table-bordered sticky-table mb-0">
+                <thead class="sticky-top">
+                  <tr>
+                    <td class="text-center">Name</td>
+                    <td class="text-center">Description</td>
+                    <td class="text-center">Quantity</td>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of sheet.items">
+                    <td>{{item.name}}</td>
+                    <td>{{item.notes}}</td>
+                    <td>{{item.quantity}}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+    </div>
+
+    <div >
+      <form [formGroup]="model" class="k-form mt-3 p-3 top-border" (ngSubmit)="onSubmit()" #formRef="ngForm">
+        <div class="d-flex" [class.flex-column]="isMobile">
+          <h4 class="text-center fw-bold d-flex align-items-center me-3">
+            Dice Rolls
+          </h4>
+          <div>
+            <div class="d-flex align-items-center">
+              <!--Positive Dice-->
+
+              <span class="fw-bold me-4">Positive Dice</span>
+              <input class="user-input" style="width: 60px;"
+                     type="number" formControlName="positiveDiceCount" min="0"
+                     step="1"
+                     placeholder="0">
+              <div class="ms-3" style="position: relative">
+                <select class="form-select user-input pe-6 h-100" data-bs-theme="dark"
+                        formControlName="positiveDiceAttributeId">
+                  <option *ngFor="let attribute of diceAttributesArr" [ngValue]="attribute.id">
+                    {{ attribute.name }}
+                  </option>
+                </select>
+                <i class="fa-solid fa-chevron-down select-arrow"></i>
+              </div>
+              <div class="ms-3">
+                <label class="me-2" for="usingNegativeDice">
+                  Include Negative Roll
+                  <input type="checkbox" id="usingNegativeDice"
+                         formControlName="usingNegativeDice"
+                         (change)="f.usingNegativeDice.value === false ? f.negativeDiceAttributeId.disable() : f.negativeDiceAttributeId.enable()">
+                </label>
+              </div>
+              <div class="ms-3" style="position: relative">
+                <select class="form-select user-input pe-6 h-100" data-bs-theme="dark"
+                        formControlName="critRangeId">
+                  <option *ngFor="let range of diceCriticalsArr" [ngValue]="range.id">
+                    {{ range.name }}
+                  </option>
+                </select>
+                <i class="fa-solid fa-chevron-down select-arrow"></i>
+              </div>
+
+
+            </div>
+            <div class="d-flex align-items-center mt-3">
+              <!--Negative Dice-->
+
+              <span class="fw-bold me-3">Negative Dice</span>
+              <input class="user-input" style="width: 60px;"
+                     type="number" formControlName="negativeDiceCount" min="0"
+                     step="1"
+                     placeholder="0">
+              <div class="ms-3" style="position: relative">
+                <select class="form-select user-input pe-6 h-100" data-bs-theme="dark"
+                        formControlName="negativeDiceAttributeId">
+                  <option *ngFor="let attribute of diceAttributesArr" [ngValue]="attribute.id">
+                    {{ attribute.name }}
+                  </option>
+                </select>
+                <i class="fa-solid fa-chevron-down select-arrow"></i>
+              </div>
+              <div class="ms-3">
+                <label class="me-2" for="isStressRoll">
+                  Stress Roll
+                  <input type="checkbox" id="isStressRoll"
+                         formControlName="isStressRoll">
+                </label>
+              </div>
+
+              <button class="dice-roll-button ms-3 px-5 fw-bold ms-auto" type="submit">Roll</button>
+                      
+
+            </div>
+          </div>
+
+          <div class="ms-5">
+            <ul class="dice-roll-logs px-2">
+              <li *ngFor="let log of diceRollLogs">
+                {{log}}
+              </li>
+            </ul>
+          </div>
+          <div class="fw-bold ms-5 d-flex align-items-center">
+            <!-- Roll button and result -->
+            <h3 class="text-center ">
+              {{diceRollText}}
+            </h3>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+
+
+

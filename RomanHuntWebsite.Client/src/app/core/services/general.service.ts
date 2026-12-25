@@ -2,6 +2,7 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import * as General from '../../shared/models/models';
+import { form } from '@angular/forms/signals';
 
 @Injectable({
   providedIn: 'root'
@@ -93,6 +94,16 @@ export class GeneralService {
       this.apiBaseUrl + '/General/UploadAvatar/' + userId + '/avatar', formData);
   }
 
+  uploadTabletopCharacterImage(characterId: number, isPrimary: boolean, file: File): Observable<General.SetImageReturn> {
+    const formData = new FormData();
+    const isPrimaryStr: string = isPrimary ? "true" : "false";
+    formData.append('avatar', file); // 'file' must match the parameter name in .NET Core
+    formData.append('isPrimary', isPrimaryStr);
+
+    return this.http.post<General.SetImageReturn>(
+      this.apiBaseUrl + '/General/UploadTabletopCharacterImage/' + characterId , formData);
+  }
+
   getTabletopCharacters(query: General.TabletopCharacterListQuery): Observable<General.TabletopCharacterList> {
     return this.http.post<General.TabletopCharacterList>(
       this.apiBaseUrl + '/General/TabletopCharactersList', query);
@@ -121,4 +132,23 @@ export class GeneralService {
       this.apiBaseUrl + '/General/SaveTabletopSettings', detail);
   }
 
+  deleteTabletopCharacterImage(imageId: number): Observable<General.TabletopImageUpdate> {
+    return this.http.delete<General.TabletopImageUpdate>(
+      this.apiBaseUrl + '/General/DeleteTabletopCharacterImage/' + imageId);
+  }
+
+  setTabletopCharacterImagePrimary(imageId: number): Observable<General.TabletopImageUpdate> {
+    return this.http.patch<General.TabletopImageUpdate>(
+      this.apiBaseUrl + '/General/TabletopCharacterImageSetPrimary/' + imageId, null);
+  }
+
+  getUserTabletopCharacters(userId: number): Observable<General.TabletopCharacterSheetCharacters> {
+    return this.http.get<General.TabletopCharacterSheetCharacters>(
+      this.apiBaseUrl + '/General/UserTabletopCharacters/' + userId);
+  }
+
+  getUserTabletopCharacterSheet(characterId: number): Observable<General.TabletopCharacterSheet> {
+    return this.http.get<General.TabletopCharacterSheet>(
+      this.apiBaseUrl + '/General/UserTabletopCharacterSheet/' + characterId);
+  }
 }

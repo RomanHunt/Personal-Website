@@ -231,6 +231,14 @@ namespace RomanHuntWebsite.Server.General
     }
 
     [ExportTsInterface]
+    public class SetImageReturn
+    {
+        public string? ResponseMessage { get; set; }
+        public bool Successful { get; set; }
+        public KeyValue? Image { get; set; }
+    }
+
+    [ExportTsInterface]
     public class UserSummary
     {
        public int UserId { get; set; }
@@ -315,6 +323,90 @@ namespace RomanHuntWebsite.Server.General
     }
 
     [ExportTsInterface]
+    public class TabletopCharacterSheetCharacters
+    {
+        public List<General.KeyValue> Characters { get; set; } = new List<General.KeyValue>();
+    }
+
+    [ExportTsInterface]
+    public class TabletopCharacterSheet
+    {
+        public int? Id { get; set; }
+        public string? Name { get; set; }
+        public string? Species { get; set; }
+        public bool IsMale { get; set; }
+        public string? Age { get; set; }
+        public int Level { get; set; }
+        public int Strength { get; set; }
+        public int Dexterity { get; set; }
+        public int Vitality { get; set; }
+        public int Logic { get; set; }
+        public int Wit { get; set; }
+        public int Willpower { get; set; }
+        public int Charisma { get; set; }
+        public int Resolution { get; set; }
+        public int Empathy { get; set; }
+        public int PhysicalPool { get; set; }
+        public int MentalPool { get; set; }
+        public int SocialPool { get; set; }
+        public int PhysicalPoolMax { get; set; }
+        public int MentalPoolMax { get; set; }
+        public int SocialPoolMax { get; set; }
+        public List<string> Archetypes { get; set; }
+        public List<string> PositivePhysicalTraits { get; set; }
+        public List<string> NegativePhysicalTraits { get; set; }
+        public List<string> PositiveMentalTraits { get; set; }
+        public List<string> NegativeMentalTraits { get; set; }
+        public List<string> PositiveSocialTraits { get; set; }
+        public List<string> NegativeSocialTraits { get; set; }
+        public int Inspiration { get; set; }
+        public List<TabletopCharacterItem> Items { get; set; }
+        public List<General.TabletopCharacterSpecialPool> SpecialPools { get; set; }
+        public List<TabletopCharacterSkill> PhysicalSkills { get; set; }
+        public List<TabletopCharacterSkill> MentalSkills { get; set; }
+        public List<TabletopCharacterSkill> SocialSkills { get; set; }
+        public int PhysicalStressLethal { get; set; }
+        public int PhysicalStressNonlethal { get; set; }
+        public int MentalStressLethal { get; set; }
+        public int MentalStressNonlethal { get; set; }
+        public int SocialStressLethal { get; set; }
+        public int SocialStressNonlethal { get; set; }
+        public List<TabletopCharacterEffect> PhysicalEffects { get; set; }
+        public List<TabletopCharacterEffect> MentalEffects { get; set; }
+        public List<TabletopCharacterEffect> SocialEffects { get; set; }
+        public List<string> Factions { get; set; }
+        public List<string> Images { get; set; }
+        public List<string> Templates { get; set; }
+        public List<TabletopPower> Powers { get; set; }
+        public List<TabletopCharacterSkill> Skills { get; set; }
+
+        public TabletopCharacterSheet()
+        {
+            this.NegativeMentalTraits = new List<string>();
+            this.NegativePhysicalTraits = new List<string>();
+            this.NegativeSocialTraits = new List<string>();
+            this.PositiveMentalTraits = new List<string>();
+            this.PositiveSocialTraits = new List<string>();
+            this.PositivePhysicalTraits = new List<string>();
+            this.Archetypes = new List<string>();
+            this.Factions = new List<string>();
+            this.Images = new List<string>();
+            this.Powers = new List<TabletopPower>();
+            this.Skills = new List<TabletopCharacterSkill>();
+            this.Templates = new List<string>();
+            this.PhysicalEffects = new List<TabletopCharacterEffect>();
+            this.MentalEffects = new List<TabletopCharacterEffect>();
+            this.SocialEffects = new List<TabletopCharacterEffect>();
+            this.PhysicalSkills = new List<TabletopCharacterSkill>();
+            this.MentalSkills = new List<TabletopCharacterSkill>();
+            this.SocialSkills = new List<TabletopCharacterSkill>();
+            this.Items = new List<TabletopCharacterItem>();
+            this.SpecialPools = new List<TabletopCharacterSpecialPool>();
+        }
+    }
+
+
+    [ExportTsInterface]
     public class TabletopCharacterView
     {
         public TabletopCharacterDetail? Detail { get; set; }
@@ -324,6 +416,7 @@ namespace RomanHuntWebsite.Server.General
         public List<TabletopPower> Powers { get; set; }
         public List<TabletopCharacterSkill> Skills { get; set; }
         public List<General.KeyValue> Templates { get; set; }
+        public List<General.KeyValue> Images { get; set; }
 
         public TabletopCharacterView()
         {
@@ -333,6 +426,7 @@ namespace RomanHuntWebsite.Server.General
             this.Powers = new List<TabletopPower>();
             this.Skills = new List<TabletopCharacterSkill>();
             this.Templates = new List<KeyValue>();
+            this.Images = new List<KeyValue>();
         }
     }
 
@@ -584,5 +678,22 @@ namespace RomanHuntWebsite.Server.General
     {
         public string? ErrorMessage { get; set; }
         public TabletopSettingsDetail? Detail { get; set; }
-    } 
+    }
+
+    public class ImageFtpSettings
+    {
+        public string Host { get; set; } = string.Empty;
+        public int Port { get; set; } = 21;
+        public string Username { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public string BaseDirectory { get; set; } = "/";
+        public string PublicBaseUrl { get; set; } = string.Empty;
+    }
+
+    [ExportTsInterface]
+    public class TabletopImageUpdate
+    {
+        public string? ErrorMessage { get; set; }
+        public bool Successful { get; set; }
+    }
 }

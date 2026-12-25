@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Resend;
 using RomanHuntWebsite.Server;
 using RomanHuntWebsite.Server.Data;
+using RomanHuntWebsite.Server.General;
 using System.Reflection;
 using TypeGen.Core;
 using TypeGen.Core.Generator;
@@ -148,6 +149,9 @@ builder.Services.Configure<ResendClientOptions>(options =>
         ?? throw new InvalidOperationException(
             "Resend API key is not configured.");
 });
+
+builder.Services.Configure<ImageFtpSettings>(
+    builder.Configuration.GetSection("ImageFtp"));
 
 builder.Services.AddTransient<IResend, ResendClient>();
 

@@ -221,6 +221,7 @@ namespace RomanHuntWebsite.Server.Data.Models
         public ICollection<TabletopCharacterPower> TabletopCharacterPowers { get; set; } = new List<TabletopCharacterPower>();
         public ICollection<TabletopCharacterFaction> TabletopCharacterFactions { get; set; } = new List<TabletopCharacterFaction>();
         public ICollection<TabletopCharacterSkill> TabletopCharacterSkills { get; set; } = new List<TabletopCharacterSkill>();
+        public ICollection<TabletopCharacterImage> TabletopCharacterImages { get; set; } = new List<TabletopCharacterImage>();
     }
 
     [Table("TabletopPowers")] // Maps this class explicitly to a MySQL table
@@ -323,5 +324,20 @@ namespace RomanHuntWebsite.Server.Data.Models
         public TabletopCharacter TabletopCharacter { get; set; } = null!;
         public TabletopSkill TabletopSkill { get; set; } = null!;
     }
+
+    [Table("TabletopCharacterImages")] // Maps this class explicitly to a MySQL table
+    public class TabletopCharacterImage
+    {
+        [Key] // Defines this property as the Primary Key
+        public int Id { get; set; }
+        public string ImagePath { get; set; } = string.Empty;
+        public int TabletopCharacterId { get; set; }
+        public bool IsActive { get; set; } = true;
+        public bool IsPrimary { get; set; } = false;
+        public DateTime DateCreated { get; set; } = DateTime.Now;
+
+        public TabletopCharacter TabletopCharacter { get; set; } = null!;
+    }
+
 }
 

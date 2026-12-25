@@ -9,7 +9,10 @@ using SkiaSharp;
 using System.Net.Mail;
 using System.Security.Cryptography;
 using System.Text;
-
+using Microsoft.Extensions.Options;
+using FluentFTP;
+using System.Globalization;
+using System.Diagnostics;
 
 namespace RomanHuntWebsite.Server
 {
@@ -35,6 +38,11 @@ namespace RomanHuntWebsite.Server
         Task<General.TabletopCharacterView> GetTabletopCharacterViewAsync(int? characterId);
         Task<General.TabletopSettingsView> GetTabletopSetingsAsync();
         Task<General.TabletopSettingsSave> SaveTabletopSettingsAsync(TabletopSettingsDetail detail);
+        Task<SetImageReturn> UploadTabletopCharacterImageAsync(int characterId, IFormFile file, bool isPrimary);
+        Task<TabletopImageUpdate> TabletopCharacterImageSetPrimaryAsync(int imageId);
+        Task<TabletopImageUpdate> DeleteTabletopCharacterImageAsync(int imageId);
+        Task<TabletopCharacterSheetCharacters> GetUserTabletopCharactersAsync(int userId);
+        Task<TabletopCharacterSheet> GetTabletopCharacterSheetAsync(int characterId);
     }
 
     public class BaseManager : IBaseManager
@@ -44,13 +52,18 @@ namespace RomanHuntWebsite.Server
         private readonly IResend _resend;
         private readonly IConfiguration _configuration;
 
-        public BaseManager(AppDbContext context, IResend resend, IConfiguration configuration)
+        private readonly ImageFtpSettings _imageFtpSettings;
+        private ILogger<BaseManager> _logger; 
+
+        public BaseManager(AppDbContext context, IResend resend, IConfiguration configuration,
+            IOptions<ImageFtpSettings> imageFtpSettings, ILogger<BaseManager> logger)
         {
             _dataContext = context;
             _passwordHasher = new();
             _resend = resend;
             _configuration = configuration;
-
+            _imageFtpSettings = imageFtpSettings.Value;
+            _logger = logger;
         }
 
         public async Task<General.TestClass> GetTestMethodAsync()
@@ -1739,6 +1752,18 @@ namespace RomanHuntWebsite.Server
 
             result.Templates = GetTemplates();
 
+            if (characterId != null)
+            {
+                result.Images = await _dataContext.TabletopCharacterImages
+                    .Where(o => o.IsActive && o.TabletopCharacterId == characterId)
+                    .OrderByDescending(o => o.IsPrimary)
+                    .Select(o => new General.KeyValue()
+                    {
+                        Id = o.Id,
+                        Name = o.ImagePath
+                    }).ToListAsync();
+            }
+
             return result;
         }
 
@@ -2146,6 +2171,498 @@ namespace RomanHuntWebsite.Server
 
             return result;
         }
+
+        private async Task<(string PublicUrl, string RemotePath)> UploadCharacterImageToFtpAsync(int characterId, string characterName,
+           IFormFile file, string extension)
+        {
+            // Generate a unique folder and filename
+            string folderName = GenerateCharacterFolderName(characterId, characterName);
+            string fileName = $"{Guid.NewGuid():N}{extension}";
+
+            // The FTP account's root is already public_html/uploads/characters.
+            // Therefore, "/" is the root, not a path we need to prepend.
+            string baseDirectory = _imageFtpSettings.BaseDirectory.Trim('/');
+
+            string remotePath = string.IsNullOrEmpty(baseDirectory)
+                ? $"{folderName}/{fileName}"
+                : $"{baseDirectory}/{folderName}/{fileName}";
+
+            var ftpConfig = new FtpConfig()
+            {
+                EncryptionMode = FtpEncryptionMode.Explicit,
+                DataConnectionEncryption = true
+            };
+
+            await using var ftpClient = new AsyncFtpClient(
+                _imageFtpSettings.Host,
+                _imageFtpSettings.Username,
+                _imageFtpSettings.Password,
+                _imageFtpSettings.Port,
+                ftpConfig);
+            /*
+            ftpClient.ValidateCertificate += (control, e) =>
+            {
+                _logger.LogWarning("FTP CERTIFICATE DIAGNOSTICS");
+                _logger.LogWarning($"Policy errors: {e.PolicyErrors}");
+                _logger.LogWarning($"Subject: {e.Certificate?.Subject}");
+                _logger.LogWarning($"Issuer: {e.Certificate?.Issuer}");
+                _logger.LogWarning($"Thumbprint: {e.Certificate?.GetCertHashString()}");
+                _logger.LogWarning($"Valid from: {e.Certificate?.GetEffectiveDateString()}");
+                _logger.LogWarning($"Valid until: {e.Certificate?.GetExpirationDateString()}");
+
+                // Deliberately reject for now.
+                e.Accept = e.PolicyErrors == System.Net.Security.SslPolicyErrors.None;
+            };
+            */
+
+            await ftpClient.Connect();
+
+            await using var inputStream = file.OpenReadStream();
+
+            var uploadResult = await ftpClient.UploadStream(
+                inputStream,
+                remotePath,
+                FtpRemoteExists.NoCheck,
+                createRemoteDir: true);
+
+            if (uploadResult != FtpStatus.Success)
+            {
+                throw new Exception("The FTP server did not report a successful image upload.");
+            }
+
+            string publicUrl =
+                $"{_imageFtpSettings.PublicBaseUrl.TrimEnd('/')}/{folderName}/{fileName}";
+
+            return (publicUrl, remotePath);
+        }
+
+        private string GenerateCharacterFolderName(int characterId, string characterName)
+        {
+            string normalized = characterName
+                .ToLowerInvariant()
+                .Normalize(NormalizationForm.FormD);
+
+            var builder = new StringBuilder();
+
+            foreach (char c in normalized)
+            {
+                // Remove accent marks
+                if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark)
+                {
+                    continue;
+                }
+
+                // Keep only ASCII letters and numbers
+                if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'))
+                {
+                    builder.Append(c);
+                }
+                else if (builder.Length > 0 && builder[^1] != '-')
+                {
+                    builder.Append('-');
+                }
+            }
+
+            string slug = builder.ToString().Trim('-');
+
+            if (string.IsNullOrWhiteSpace(slug))
+            {
+                slug = "character";
+            }
+
+            return $"{characterId}-{slug}";
+        }
+
+        public async Task<SetImageReturn> UploadTabletopCharacterImageAsync(int characterId, IFormFile file, bool isPrimary)
+        {
+            var now = DateTime.UtcNow;
+
+            var response = new SetImageReturn()
+            {
+                Successful = false
+            };
+
+            string? uploadedRemotePath = null;
+
+            // Basic Validation
+            if (file == null || file.Length == 0)
+            {
+                response.ResponseMessage = "No file uploaded.";
+                return response;
+            }
+
+            // 10 MB upload limit
+            if (file.Length > 10 * 1024 * 1024)
+            {
+                response.ResponseMessage = "Image exceeds the 10 MB size limit.";
+                return response;
+            }
+
+            var character = await _dataContext.TabletopCharacters.FirstOrDefaultAsync(o => o.Id == characterId && o.IsActive);
+            if (character == null)
+            {
+                response.ResponseMessage = "Character not found.";
+                return response;
+            }
+
+            try
+            {
+                // Identify the actual image format rather than trusting the filename.
+                string extension;
+
+                using (var validationStream = file.OpenReadStream())
+                using (var codec = SKCodec.Create(validationStream))
+                {
+                    if (codec == null)
+                    {
+                        response.ResponseMessage = "Invalid image format or corrupted file.";
+                        return response;
+                    }
+
+                    extension = codec.EncodedFormat switch
+                    {
+                        SKEncodedImageFormat.Png => ".png",
+                        SKEncodedImageFormat.Jpeg => ".jpg",
+                        SKEncodedImageFormat.Gif => ".gif",
+                        SKEncodedImageFormat.Webp => ".webp",
+                        _ => string.Empty
+                    };
+
+                    if (string.IsNullOrEmpty(extension))
+                    {
+                        response.ResponseMessage = "Unsupported image format.";
+                        return response;
+                    }
+                }
+
+                // Attempt to fully decode the image as an additional validation step.
+                using (var validationStream = file.OpenReadStream())
+                using (var bitmap = SKBitmap.Decode(validationStream))
+                {
+                    if (bitmap == null)
+                    {
+                        response.ResponseMessage = "Invalid image format or corrupted file.";
+                        return response;
+                    }
+                }
+
+
+                // Upload original image to GoDaddy.
+                var upload = await UploadCharacterImageToFtpAsync(
+                    characterId,
+                    character.Name,
+                    file,
+                    extension);
+
+                uploadedRemotePath = upload.RemotePath;
+
+                if (isPrimary) // If the new image is flagged as the primary image, make sure no existing records are flagged as primary
+                {
+                    var existingPrimary = await _dataContext.TabletopCharacterImages
+                        .Where(o => o.IsActive && o.TabletopCharacterId == characterId && o.IsPrimary)
+                        .FirstOrDefaultAsync();
+
+                    if (existingPrimary != null)
+                    {
+                        existingPrimary.IsPrimary = false;
+                    }
+                }
+
+                var newEntity = new Data.Models.TabletopCharacterImage()
+                {
+                    ImagePath = upload.PublicUrl,
+                    IsActive = true,
+                    IsPrimary = isPrimary,
+                    TabletopCharacterId = characterId,
+                    DateCreated = now,
+                };
+
+                _dataContext.TabletopCharacterImages.Add(newEntity);
+
+                await _dataContext.SaveChangesAsync();
+
+                response.Successful = true;
+                response.Image = new General.KeyValue() 
+                {
+                    Id = newEntity.Id,
+                    Name = newEntity.ImagePath                   
+                };
+//                response.ResponseMessage = "Character image uploaded successfully.";
+                return response;
+            }
+            catch (System.Exception ex)
+            {
+                // If the FTP upload succeeded but something else failed,
+                // attempt to remove the uploaded file.
+                if (!string.IsNullOrEmpty(uploadedRemotePath))
+                {
+                    try
+                    {
+                        await DeleteCharacterImageFromFtpAsync(uploadedRemotePath);
+                    }
+                    catch
+                    {
+                        // Cleanup failure should not hide the original error.
+                    }
+                }
+
+                response.ResponseMessage = $"Internal server error: {ex.Message}";
+                return response;
+            }
+        }
+
+        public async Task<TabletopImageUpdate> TabletopCharacterImageSetPrimaryAsync(int imageId)
+        {
+            var image = await _dataContext.TabletopCharacterImages
+                .Where(o => o.IsActive && o.Id == imageId)
+                .FirstOrDefaultAsync();
+
+            if (image == null)
+            {
+                return new TabletopImageUpdate()
+                {
+                    ErrorMessage = "Image not found",
+                    Successful = false
+                };
+            }
+
+            if (image.IsPrimary)
+            {
+                return new TabletopImageUpdate()
+                {
+                    ErrorMessage = "Image is already primary",
+                    Successful = true
+                };
+            }
+
+            var existingPrimary = await _dataContext.TabletopCharacterImages
+                .Where(o => o.IsActive && o.IsPrimary && o.TabletopCharacterId == image.TabletopCharacterId)
+                .FirstOrDefaultAsync();
+
+            if (existingPrimary != null)
+            {
+                existingPrimary.IsPrimary = false;
+            }
+
+            image.IsPrimary = true;
+
+            await _dataContext.SaveChangesAsync();
+
+            return new TabletopImageUpdate()
+            {
+                Successful = true
+            };
+        }
+
+        public async Task<TabletopImageUpdate> DeleteTabletopCharacterImageAsync(int imageId)
+        {
+            var match = await _dataContext.TabletopCharacterImages
+                .Where(o => o.IsActive && o.Id == imageId)
+                .FirstOrDefaultAsync();
+
+            if (match != null)
+            {
+                match.IsActive = false;
+
+                await DeleteCharacterImageFromFtpAsync(match.ImagePath);
+                await _dataContext.SaveChangesAsync();
+
+                return new TabletopImageUpdate()
+                {
+                    Successful = true
+                };
+            }
+            else
+            {
+                return new TabletopImageUpdate()
+                {
+                    Successful = false,
+                    ErrorMessage = "Image not found"
+                };
+            }
+        }
+
+        private async Task DeleteCharacterImageFromFtpAsync(string remotePath)
+        {
+            var ftpConfig = new FtpConfig()
+            {
+                EncryptionMode = FtpEncryptionMode.Explicit,
+                DataConnectionEncryption = true
+            };
+
+            await using var ftpClient = new AsyncFtpClient(
+                _imageFtpSettings.Host,
+                _imageFtpSettings.Username,
+                _imageFtpSettings.Password,
+                _imageFtpSettings.Port,
+                ftpConfig);
+
+            await ftpClient.Connect();
+
+            if (await ftpClient.FileExists(remotePath))
+            {
+                await ftpClient.DeleteFile(remotePath);
+            }
+        }
+
+        public async Task<TabletopCharacterSheetCharacters> GetUserTabletopCharactersAsync(int userId)
+        {
+            var characters = await _dataContext.TabletopCharacters
+                .Where(o => o.IsActive && ((o.UserPlayer != null && o.UserPlayer.Id == userId) || o.UserCreatedBy.Id == userId))
+                .Select(o => new General.KeyValue() 
+                {
+                    Id = o.Id,
+                    Name = o.Name
+                }).ToListAsync();
+
+            return new TabletopCharacterSheetCharacters()
+            {
+                Characters = characters
+            };
+        }
+
+        public async Task<TabletopCharacterSheet> GetTabletopCharacterSheetAsync(int characterId)
+        {
+            var mainQuery = await _dataContext.TabletopCharacters
+                .Where(o => o.IsActive && o.Id == characterId)
+                .Select(o => new 
+                {
+                    o.Archetypes, //
+                    o.ActiveMentalEffects,//
+                    o.ActivePhysicalEffects,//
+                    o.ActiveSocialEffects,  //
+                    o.Items,//
+                    o.Templates, //
+                    SkillIds = o.TabletopCharacterSkills.Where(s => s.IsActive).Select(s => s.TabletopSkillId).ToList(), //
+                    o.PositiveSocialTraits,
+                    o.PositivePhysicalTraits,
+                    o.PositiveMentalTraits,
+                    o.NegativeSocialTraits,
+                    o.NegativePhysicalTraits,
+                    o.NegativeMentalTraits,
+                    o.SpecialPools, //
+
+                    Sheet = new TabletopCharacterSheet()
+                    {
+                      Dexterity = o.Dexterity,
+                      Age = o.Age,
+                      Charisma = o.Charisma,
+                      Empathy = o.Empathy,
+                      Id = o.Id,
+                      Factions = o.TabletopCharacterFactions
+                        .Where(f => f.IsActive && f.TabletopFaction.IsActive)
+                        .Select(f => f.TabletopFaction.Name)
+                        .ToList(),
+                      Images = o.TabletopCharacterImages
+                        .Where(i => i.IsActive)
+                        .OrderByDescending(i => i.IsPrimary)
+                        .Select(i => i.ImagePath)
+                        .ToList(),
+                      IsMale = o.IsMale,
+                      Inspiration = o.Inspiration,
+                      Logic = o.Logic,
+                      Level = o.Level,
+                      Wit = o.Wit,
+                      Name = o.Name,
+                      Resolution = o.Resolution,
+                      Willpower = o.Willpower,
+                      Vitality = o.Vitality,
+                      Strength = o.Strength,
+                      MentalPool = o.MentalPool,
+                      MentalPoolMax = o.MentalPoolMax,
+                      Species = o.Species,
+                      PhysicalPoolMax = o.PhysicalPoolMax,
+                      MentalStressNonlethal = o.MentalStressNonlethal,
+                      PhysicalPool = o.PhysicalPool,
+                      SocialPool = o.SocialPool,
+                      SocialStressLethal = o.SocialStressLethal,
+                      SocialStressNonlethal = o.SocialStressNonlethal,
+                      SocialPoolMax = o.SocialPoolMax,
+                      MentalStressLethal = o.MentalStressLethal,
+                      PhysicalStressLethal = o.PhysicalStressLethal,
+                      Powers = o.TabletopCharacterPowers
+                        .Where(p => p.IsActive && p.TabletopPower.IsActive)
+                        .Select(p => new TabletopPower() 
+                        { 
+                            Id = p.TabletopPower.Id,
+                            Description = p.TabletopPower.Description,
+                            ActiveEffect = p.TabletopPower.ActiveEffect,
+                            Tier = p.TabletopPower.Tier,
+                            Name = p.TabletopPower.Name,
+                            FreeEffect = p.TabletopPower.FreeEffect,
+                            PassiveEffect = p.TabletopPower.PassiveEffect,
+                            TabletopCharacterPowerSourceId = p.TabletopPower.TabletopCharacterPowerSourceId,
+                            TabletopCharacterCategoryId = p.TabletopPower.TabletopCharacterCategoryId                           
+                        }).ToList()
+                    }
+                }).FirstOrDefaultAsync();
+
+            if (mainQuery == null)
+            {
+                throw new ArgumentException("Character not found");
+            }
+           
+            var result = mainQuery.Sheet;
+
+            var archetypesDeser = JsonConvert.DeserializeObject<List<string>>(mainQuery.Archetypes ?? string.Empty);
+            if (archetypesDeser != null)
+            {
+                result.Archetypes = archetypesDeser;
+            }
+
+            var physEffectsDeser = JsonConvert.DeserializeObject<General.TabletopCharacterEffectWrapper>(mainQuery.ActivePhysicalEffects ?? string.Empty);
+            if (physEffectsDeser != null)
+            {
+                result.PhysicalEffects = physEffectsDeser.Effects;
+            }
+
+            var mentalEffectsDeser = JsonConvert.DeserializeObject<General.TabletopCharacterEffectWrapper>(mainQuery.ActiveMentalEffects ?? string.Empty);
+            if (mentalEffectsDeser != null)
+            {
+                result.MentalEffects = mentalEffectsDeser.Effects;
+            }
+
+            var socialEffectsDeser = JsonConvert.DeserializeObject<General.TabletopCharacterEffectWrapper>(mainQuery.ActiveSocialEffects ?? string.Empty);
+            if (socialEffectsDeser != null)
+            {
+                result.SocialEffects = socialEffectsDeser.Effects;
+            }
+
+            var itemsDeser = JsonConvert.DeserializeObject<General.TabletopCharacterItemWrapper>(mainQuery.Items ?? string.Empty);
+            if (itemsDeser != null)
+            {
+                result.Items = itemsDeser.Items;
+            }
+
+            var templatesDeser = JsonConvert.DeserializeObject<List<int>>(mainQuery.Templates ?? string.Empty);
+            if (templatesDeser != null)
+            {
+                var templates = GetTemplates();
+
+                result.Templates = templates.Where(o => templatesDeser.Contains(o.Id)).Select(o => o.Name ?? string.Empty).ToList();
+            }
+
+            var allSkills = await GetSkillsAsync();
+
+            result.Skills = allSkills.Where(o => mainQuery.SkillIds.Contains(o.Id ?? 0)).ToList();
+
+            var specialPoolsDeser = JsonConvert.DeserializeObject<General.TabletopCharacterSpecialPoolWrapper>(mainQuery.SpecialPools ?? string.Empty);
+            if (specialPoolsDeser != null)
+            {
+                result.SpecialPools = specialPoolsDeser.Pools;
+            }
+
+           result.PositivePhysicalTraits = JsonConvert.DeserializeObject<List<string>>(mainQuery.PositivePhysicalTraits ?? string.Empty) ?? new List<string>();
+           result.PositiveMentalTraits = JsonConvert.DeserializeObject<List<string>>(mainQuery.PositiveMentalTraits ?? string.Empty) ?? new List<string>();
+           result.PositiveSocialTraits = JsonConvert.DeserializeObject<List<string>>(mainQuery.PositiveSocialTraits ?? string.Empty) ?? new List<string>();
+
+           result.NegativePhysicalTraits = JsonConvert.DeserializeObject<List<string>>(mainQuery.NegativePhysicalTraits ?? string.Empty) ?? new List<string>();
+           result.NegativeMentalTraits = JsonConvert.DeserializeObject<List<string>>(mainQuery.NegativeMentalTraits ?? string.Empty) ?? new List<string>();
+           result.NegativeSocialTraits = JsonConvert.DeserializeObject<List<string>>(mainQuery.NegativeSocialTraits ?? string.Empty) ?? new List<string>();
+
+           return result;
+        }
+
     }
 }
 

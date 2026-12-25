@@ -51,7 +51,7 @@ export class TabletopCharacterListPage implements OnInit {
   totalCharacters: number;
 
   nameFilter: string | null;
-  sortDescending: boolean = true;
+  sortDescending: boolean = false;
   sortBy: string;
   pageNumber: number;
   pageSize = 20;

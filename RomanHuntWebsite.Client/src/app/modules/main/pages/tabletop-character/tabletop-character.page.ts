@@ -43,7 +43,8 @@ export class TabletopCharacterPage implements OnInit {
     pools: 2,
     traits: 3,
     skills: 4,
-    powers: 5
+    powers: 5,
+    images: 6
   };
 
   bonusAttributes = {
@@ -63,7 +64,7 @@ export class TabletopCharacterPage implements OnInit {
 
   selectedCategory: Models.TabletopCharacterSpeciesCategory | null = null;
   selectedSpecies: string | null = null;
-
+  imageError: string | null = null;
 
   categoryOptions =
     {
@@ -142,6 +143,13 @@ export class TabletopCharacterPage implements OnInit {
   socialPowers: Models.TabletopPower[];
 
   specialSourceIds: number[];
+
+  images: Models.KeyValue[];
+
+  activeImage: Models.KeyValue;
+  primaryImageId: number;
+
+  imageProcessing: boolean = false;
 
   constructor(private route: ActivatedRoute, private generalSvc: GeneralService, private fb: UntypedFormBuilder,
     private authService: AuthService) {
@@ -333,6 +341,14 @@ export class TabletopCharacterPage implements OnInit {
             this.socialPowers = this.powers.filter(o => o.tabletopCharacterCategoryId === Models.TabletopCharacterCategory.Social);
 
             this.specialSourceIds = this.detail.specialPools.map(o => o.typeId);
+
+            this.images = result.images;
+
+            if (result.images.length > 0) {
+              this.activeImage = result.images[0];
+              this.primaryImageId = this.activeImage.id;
+            }
+
             this.loaded = true;
             this.cdr.detectChanges();
 
@@ -806,6 +822,101 @@ export class TabletopCharacterPage implements OnInit {
       });
     }
     this.model.markAsDirty();
+  }
+
+  onFileSelected(event: any, isPrimary: boolean) {
+    const file: File = event.target.files[0];
+    this.imageError = null;
+    if (file && this.detail.id) {
+      this.imageProcessing = true;
+      this.generalSvc.uploadTabletopCharacterImage(this.detail.id, isPrimary, file).subscribe({
+        next: (response) => {
+          if (response.successful && response.image !== null) {
+            this.images.push(response.image);
+            this.activeImage = response.image;
+            if (isPrimary) {
+              this.primaryImageId = response.image.id;
+            }
+          }
+          this.imageError = response.responseMessage;
+          this.imageProcessing = false;
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          this.imageError = "Upload failed. Please ensure you selected a valid image."
+          console.error(err);
+          this.imageProcessing = false;
+          this.cdr.detectChanges();
+        }
+      });
+    }
+  }
+
+  nextImage() {
+    if (this.images.length > 1 && this.activeImage !== null && this.imageProcessing == false) {
+      const currentIndex = this.images.findIndex(o => o.id === this.activeImage.id);
+
+      if (this.images.length - 1 > currentIndex) {
+        this.activeImage = this.images[currentIndex + 1];
+      }
+      else {
+        this.activeImage = this.images[0];
+      }
+    }
+  }
+
+  previousImage() {
+    if (this.images.length > 1 && this.activeImage !== null && this.imageProcessing == false) {
+      const currentIndex = this.images.findIndex(o => o.id === this.activeImage.id);
+
+      if (currentIndex > 0) {
+        this.activeImage = this.images[currentIndex - 1];
+      }
+      else {
+        this.activeImage = this.images[this.images.length - 1];
+      }
+    }
+  }
+
+  deleteImage() {
+    this.imageError = null;
+    const deletingId = this.activeImage.id;
+    this.nextImage();
+    this.imageProcessing = true;
+    this.generalSvc.deleteTabletopCharacterImage(deletingId).subscribe({
+      next: (response) => {
+        this.imageError = response.errorMessage;
+        this.images = this.images.filter(o => o.id !== deletingId);
+        this.imageProcessing = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.imageError = "An error occurred while deleting the image"
+        this.imageProcessing = false;
+        console.error(err);
+        this.cdr.detectChanges();
+      }
+    });
+
+  }
+
+  setImagePrimary() {
+    this.imageError = null;
+    this.imageProcessing = true;
+    this.generalSvc.setTabletopCharacterImagePrimary(this.activeImage.id).subscribe({
+      next: (response) => {
+        this.imageError = response.errorMessage;
+        this.primaryImageId = this.activeImage.id;
+        this.imageProcessing = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.imageError = "An error occurred while updating the image"
+        this.imageProcessing = false;
+        this.cdr.detectChanges();
+        console.error(err);
+      }
+    });
   }
 
 }
