@@ -858,12 +858,18 @@ app-my-characters {
     margin-bottom: 0;   
 }
 
+
+
 // --- Desktop & Mobile Display Toggling ---
 
 
 @media (min-width: 769px) {
   .mobile-only {
     display: none !important;
+  }
+
+  .dice-roll-logs{
+      width: 300px;
   }
 
   .chat-modal {

@@ -6,8 +6,8 @@
   </div>
 
   <!-- Desktop Navigation Menu (Hidden on mobile) -->
-  <div class="align-items-center justify-content-center d-flex flex-fill desktop-only">
-    <ul class="text-left p-0 nav d-flex h-100">
+  <div class="align-items-center d-flex flex-fill desktop-only overflow-x-auto flex-nowrap" style="min-width: 0">
+    <ul class="text-start p-0 nav d-flex h-100 mx-auto text-nowrap flex-nowrap">
       <li class="active h-100 d-flex align-items-center">
         <a class="nav-link text-pointer" href="/home">Home</a>
       </li>
@@ -70,6 +70,7 @@
         <a routerLink="/about" (click)="closeMenu()">About</a>
         <a routerLink="/resume" (click)="closeMenu()">Résumé</a>
         <a routerLink="/contact" (click)="closeMenu()">Contact</a>
+        <a routerLink="/crew-lounge" (click)="closeMenu()">Crew Lounge</a>
 
         <ng-container *ngIf="userSession$ | async as session; else loggedOutTplMobile">
           <!-- Show this if userName exists in cookies -->

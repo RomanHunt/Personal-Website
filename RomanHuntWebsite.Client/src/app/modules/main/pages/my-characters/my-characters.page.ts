@@ -90,7 +90,7 @@ export class MyCharactersPage implements OnInit {
   diceRollLogs: string[] = [];
 
   isMobile: boolean;
-  mobileBreakpoint = 768; 
+  mobileBreakpoint = 768; //1400; //768; 
 
   constructor(private route: ActivatedRoute, private fb: UntypedFormBuilder, private generalSvc: GeneralService,
     private authSvc: AuthService) {
