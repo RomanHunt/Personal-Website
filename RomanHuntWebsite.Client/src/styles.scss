@@ -892,7 +892,16 @@ app-my-characters {
     width: 100%;
 
     &.collapsed {
-      width: $sidebar-collapsed-width;
+      width: 30px;
+      padding-left:0;
+      padding-right:0;
+      
+    }
+  }
+
+  .sidebar-header {
+    .toggle-btn {
+      font-size: .8rem;
     }
   }
 
