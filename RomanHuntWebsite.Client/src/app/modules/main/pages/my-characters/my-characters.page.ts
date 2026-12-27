@@ -99,7 +99,7 @@ export class MyCharactersPage implements OnInit {
 
   ngOnInit(): void {
     this.activeUserId = Number(this.userSession$.userId);
-
+    this.checkScreenSize();
     if (!this.activeUserId) {
       this.router.navigate(['/home']);
     }
